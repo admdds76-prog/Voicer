@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telegram Web Clone</title>
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://unpkg.com"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        body { background: #e6ebee; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        
+        /* Экран входа */
+        #login-screen { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; width: 360px; }
+        #login-screen h2 { color: #222; margin-bottom: 10px; }
+        #login-screen p { color: #707579; font-size: 14px; margin-bottom: 20px; }
+        #login-screen input { width: 100%; padding: 12px 15px; border: 1px solid #dfe1e5; border-radius: 10px; font-size: 16px; margin-bottom: 15px; outline: none; }
+        #login-screen input:focus { border-color: #3390ec; }
+        #login-screen button { width: 100%; padding: 12px; background: #3390ec; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
+        #login-screen button:hover { background: #2b7cd3; }
+
+        /* Основной интерфейс Telegram */
+        #app { display: none; width: 100vw; height: 100vh; background: white; }
+        
+        /* Левая колонка (Контакты) */
+        .sidebar { width: 320px; border-right: 1px solid #dfe1e5; display: flex; flex-direction: column; background: #ffffff; }
+        .sidebar-header { padding: 15px; border-bottom: 1px solid #dfe1e5; display: flex; justify-content: space-between; align-items: center; }
+        .my-profile { font-weight: 600; color: #3390ec; font-size: 16px; }
+        .logout-btn { background: none; border: none; color: #707579; cursor: pointer; font-size: 13px; }
+        .users-list { flex: 1; overflow-y: auto; }
+        .user-item { display: flex; align-items: center; padding: 12px 15px; cursor: pointer; transition: background 0.15s; }
+        .user-item:hover { background: #f4f4f5; }
+        .user-item.active { background: #3390ec; color: white; }
+        .avatar { width: 46px; height: 46px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 18px; margin-right: 12px; flex-shrink: 0; }
+        .user-item.active .avatar { background: white; color: #3390ec; }
+        .user-info { overflow: hidden; }
+        .user-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-status { font-size: 13px; color: #707579; margin-top: 2px; }
+        .user-item.active .user-status { color: #e0effc; }
+
+        /* Правая колонка (Чат) */
+        .chat-area { flex: 1; display: flex; flex-direction: column; background-color: #87a68a; background-image: radial-gradient(#749477 1px, transparent 1px); background-size: 20px 20px; position: relative; }
+        .chat-header { height: 60px; background: white; border-bottom: 1px solid #dfe1e5; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .chat-title { font-weight: 600; font-size: 16px; color: #222; }
+        .call-actions { display: flex; gap: 10px; }
+        .icon-btn { background: #f4f4f5; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
+        .icon-btn:hover { background: #e4e4e7; }
+
+        /* Сообщения */
+        .messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .msg { max-width: 65%; padding: 8px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4; position: relative; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .msg.in { align-self: flex-start; background: white; color: #222; border-bottom-left-radius: 4px; }
+        .msg.out { align-self: flex-end; background: #eeffde; color: #222; border-bottom-right-radius: 4px; }
+        .msg-time { font-size: 11px; color: #707579; text-align: right; margin-top: 4px; }
+
+        /* Ввод сообщения */
+        .input-area { background: white; padding: 12px 20px; display: flex; gap: 10px; align-items: center; }
+        .input-area input { flex: 1; border: none; background: #f4f4f5; padding: 12px 16px; border-radius: 20px; font-size: 15px; outline: none; }
+        .send-btn { background: #3390ec; color: white; border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; }
+        .send-btn:hover { background: #2b7cd3; }
+
+        .empty-state { flex: 1; display: flex; justify-content: center; align-items: center; color: white; font-weight: 500; }
+        .empty-badge { background: rgba(0,0,0,0.3); padding: 6px 16px; border-radius: 20px; font-size: 14px; }
+
+        /* Окно звонка */
+        #call-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 100; flex-direction: column; justify-content: center; align-items: center; color: white; }
+        .video-grid { display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; justify-content: center; }
+        video { width: 320px; height: 240px; background: #1c1c1e; border-radius: 14px; object-fit: cover; border: 2px solid #3390ec; }
+        .call-controls { display: flex; gap: 20px; }
+        .end-call-btn { background: #e53935; color: white; border: none; padding: 14px 28px; border-radius: 30px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .accept-call-btn { background: #43a047; color: white; border: none; padding: 14px 28px; border-radius: 30px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        #call-status-text { font-size: 20px; margin-bottom: 20px; font-weight: 600; }
+
+        @media (max-width: 700px) {
+            .sidebar { width: 100%; }
+            .chat-area { display: none; width: 100%; }
+            #app.chat-open .sidebar { display: none; }
+            #app.chat-open .chat-area { display: flex; }
+            .back-btn { display: inline-block !important; margin-right: 10px; background: none; border: none; font-size: 20px; cursor: pointer; }
+        }
+        .back-btn { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Экран входа -->
+    <div id="login-screen">
+        <h2>Telegram Web</h2>
+        <p>Введи свое имя, чтобы войти в сеть</p>
+        <input type="text" id="username-input" placeholder="Например: Алекс">
+        <button onclick="login()">Продолжить</button>
+    </div>
+
+    <!-- Основное окно -->
+    <div id="app">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <span class="my-profile" id="my-name-display"></span>
+                <button class="logout-btn" onclick="logout()">Выйти</button>
+            </div>
+            <div class="users-list" id="users-list"></div>
+        </div>
+
+        <div class="chat-area">
+            <div class="empty-state" id="empty-state">
+                <div class="empty-badge">Выберите чат, чтобы начать общение</div>
+            </div>
+
+            <div id="active-chat" style="display: none; flex-direction: column; height: 100%;">
+                <div class="chat-header">
+                    <div style="display: flex; align-items: center;">
+                        <button class="back-btn" onclick="closeChatMobile()">←</button>
+                        <div class="avatar" id="chat-avatar" style="width: 38px; height: 38px; font-size: 15px;"></div>
+                        <div>
+                            <div class="chat-title" id="chat-username"></div>
+                            <div style="font-size: 12px; color: #3390ec;">в сети</div>
+                        </div>
+                    </div>
+                    <div class="call-actions">
+                        <button class="icon-btn" title="Аудиозвонок" onclick="initiateCall(false)">📞</button>
+                        <button class="icon-btn" title="Видеозвонок" onclick="initiateCall(true)">📹</button>
+                    </div>
+                </div>
+
+                <div class="messages" id="messages-box"></div>
+
+                <div class="input-area">
+                    <input type="text" id="msg-input" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button class="send-btn" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Окно звонка -->
+    <div id="call-modal">
+        <div id="call-status-text">Звонок...</div>
+        <div class="video-grid" id="video-grid">
+            <video id="local-video" autoplay muted playsinline></video>
+            <video id="remote-video" autoplay playsinline></video>
+        </div>
+        <div class="call-controls" id="call-controls">
+            <button class="end-call-btn" onclick="endCall()">Завершить</button>
+        </div>
+    </div>
+    <script>
+        // Твои настройки Supabase
+        const SUPABASE_URL = 'https://supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_gRT-TbSg2FyZvKsS0Dd_nw_egxG_L4R';
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let currentUser = localStorage.getItem('tg_username') || '';
+        let selectedUser = null;
+        let peer = null;
+        let myPeerId = '';
+        let currentCall = null;
+        let localStream = null;
+        let usersCache = [];
+
+        if (currentUser) {
+            startApp();
+        }
+
+        function login() {
+            const name = document.getElementById('username-input').value.trim();
+            if (!name) return alert('Введи имя!');
+            currentUser = name;
+            localStorage.setItem('tg_username', name);
+            startApp();
+        }
+
+        function logout() {
+            localStorage.removeItem('tg_username');
+            location.reload();
+        }
+
+        function startApp() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app').style.display = 'flex';
+            document.getElementById('my-name-display').innerText = currentUser;
+
+            // Инициализация PeerJS для звонков
+            peer = new Peer();
+            peer.on('open', async (id) => {
+                myPeerId = id;
+                await db.from('users').upsert({ id: currentUser, username: currentUser, peer_id: id, online_at: new Date() });
+                loadUsers();
+            });
+
+            // Обработка входящего звонка
+            peer.on('call', (call) => {
+                const isVideo = call.metadata && call.metadata.video;
+                const callerName = (call.metadata && call.metadata.caller) || 'Собеседник';
+                
+                document.getElementById('call-modal').style.display = 'flex';
+                document.getElementById('call-status-text').innerText = `Входящий ${isVideo ? 'видео' : 'аудио'}звонок от ${callerName}...`;
+                document.getElementById('video-grid').style.display = isVideo ? 'flex' : 'none';
+
+                document.getElementById('call-controls').innerHTML = `
+                    <button class="accept-call-btn" onclick="answerIncomingCall()">Ответить</button>
+                    <button class="end-call-btn" onclick="endCall()">Сбросить</button>
+                `;
+
+                window.incomingCallObj = call;
+                window.incomingIsVideo = isVideo;
+            });
+
+            // Подписка на обновления списка людей и сообщений в реальном времени
+            db.channel('public:all')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, () => loadUsers())
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
+                    const msg = payload.new;
+                    if (selectedUser && ((msg.sender === currentUser && msg.receiver === selectedUser.username) || (msg.sender === selectedUser.username && msg.receiver === currentUser))) {
+                        appendMessage(msg);
+                    }
+                })
+                .subscribe();
+        }
+
+        async function loadUsers() {
+            const { data } = await db.from('users').select('*');
+            if (!data) return;
+            usersCache = data;
+            const list = document.getElementById('users-list');
+            list.innerHTML = '';
+
+            data.forEach(u => {
+                if (u.username === currentUser) return;
+                const div = document.createElement('div');
+                div.className = 'user-item' + (selectedUser && selectedUser.username === u.username ? ' active' : '');
+                div.onclick = () => selectChat(u);
+                div.innerHTML = `
+                    <div class="avatar">${u.username[0].toUpperCase()}</div>
+                    <div class="user-info">
+                        <div class="user-name">${u.username}</div>
+                        <div class="user-status">нажмите, чтобы открыть чат</div>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        async function selectChat(user) {
+            selectedUser = user;
+            document.getElementById('app').classList.add('chat-open');
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('active-chat').style.display = 'flex';
+            document.getElementById('chat-username').innerText = user.username;
+            document.getElementById('chat-avatar').innerText = user.username[0].toUpperCase();
+            loadUsers();
+
+            const box = document.getElementById('messages-box');
+            box.innerHTML = '';
+
+            const { data } = await db.from('messages')
+                .select('*')
+                .or(`and(sender.eq.${currentUser},receiver.eq.${user.username}),and(sender.eq.${user.username},receiver.eq.${currentUser})`)
+                .order('created_at', { ascending: true });
+
+            if (data) data.forEach(appendMessage);
+        }
+
+        function closeChatMobile() {
+            document.getElementById('app').classList.remove('chat-open');
+        }
+
+        function appendMessage(msg) {
+            const box = document.getElementById('messages-box');
+            const isOut = msg.sender === currentUser;
+            const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            const div = document.createElement('div');
+            div.className = 'msg ' + (isOut ? 'out' : 'in');
+            div.innerHTML = `<div>${msg.text}</div><div class="msg-time">${time}</div>`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('msg-input');
+            const text = input.value.trim();
+            if (!text || !selectedUser) return;
+            input.value = '';
+
+            await db.from('messages').insert({
+                sender: currentUser,
+                receiver: selectedUser.username,
+                text: text
+            });
+        }
+
+        // Логика исходящего звонка
+        async function initiateCall(withVideo) {
+            if (!selectedUser) return;
+            const { data } = await db.from('users').select('peer_id').eq('username', selectedUser.username).single();
+            if (!data || !data.peer_id) return alert('Пользователь сейчас не в сети!');
+
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: withVideo, audio: true });
+                document.getElementById('local-video').srcObject = localStream;
+                document.getElementById('call-modal').style.display = 'flex';
+                document.getElementById('video-grid').style.display = withVideo ? 'flex' : 'none';
+                document.getElementById('call-status-text').innerText = `Звоним ${selectedUser.username}...`;
+                document.getElementById('call-controls').innerHTML = `<button class="end-call-btn" onclick="endCall()">Завершить</button>`;
+
+                currentCall = peer.call(data.peer_id, localStream, {
+                    metadata: { video: withVideo, caller: currentUser }
+                });
+
+                currentCall.on('stream', (remoteStream) => {
+                    document.getElementById('call-status-text').innerText = `Разговор с ${selectedUser.username}`;
+                    document.getElementById('remote-video').srcObject = remoteStream;
+                });
+
+                currentCall.on('close', endCall);
+            } catch (err) {
+                alert('Не удалось получить доступ к микрофону или камере: ' + err.message);
+            }
+        }
+
+        // Ответ на входящий звонок
+        async function answerIncomingCall() {
+            const call = window.incomingCallObj;
+            const withVideo = window.incomingIsVideo;
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia({ video: withVideo, audio: true });
+                document.getElementById('local-video').srcObject = localStream;
+                document.getElementById('call-controls').innerHTML = `<button class="end-call-btn" onclick="endCall()">Завершить</button>`;
+                document.getElementById('call-status-text').innerText = 'Идет разговор...';
+
+                call.answer(localStream);
+                currentCall = call;
+
+                call.on('stream', (remoteStream) => {
+                    document.getElementById('remote-video').srcObject = remoteStream;
+                });
+
+                call.on('close', endCall);
+            } catch (err) {
+                alert('Ошибка доступа к камере/микрофону: ' + err.message);
+                endCall();
+            }
+        }
+
+        function endCall() {
+            if (currentCall) currentCall.close();
+            if (window.incomingCallObj) window.incomingCallObj.close();
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localStream = null;
+            }
+            document.getElementById('call-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
