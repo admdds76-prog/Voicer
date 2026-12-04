@@ -3,30 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telegram Web Clone</title>
-    <script src="https://jsdelivr.net"></script>
+    <title>Voicer</title>
+    <script src="https://unpkg.com"></script>
     <script src="https://unpkg.com"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body { background: #e6ebee; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
         
         /* Экран входа */
-        #login-screen { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; width: 360px; }
-        #login-screen h2 { color: #222; margin-bottom: 10px; }
+        #login-screen { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; width: 360px; z-index: 10; }
+        #login-screen h2 { color: #3390ec; margin-bottom: 10px; font-size: 28px; }
         #login-screen p { color: #707579; font-size: 14px; margin-bottom: 20px; }
         #login-screen input { width: 100%; padding: 12px 15px; border: 1px solid #dfe1e5; border-radius: 10px; font-size: 16px; margin-bottom: 15px; outline: none; }
         #login-screen input:focus { border-color: #3390ec; }
         #login-screen button { width: 100%; padding: 12px; background: #3390ec; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
         #login-screen button:hover { background: #2b7cd3; }
 
-        /* Основной интерфейс Telegram */
+        /* Основной интерфейс Voicer */
         #app { display: none; width: 100vw; height: 100vh; background: white; }
         
         /* Левая колонка (Контакты) */
         .sidebar { width: 320px; border-right: 1px solid #dfe1e5; display: flex; flex-direction: column; background: #ffffff; }
         .sidebar-header { padding: 15px; border-bottom: 1px solid #dfe1e5; display: flex; justify-content: space-between; align-items: center; }
-        .my-profile { font-weight: 600; color: #3390ec; font-size: 16px; }
-        .logout-btn { background: none; border: none; color: #707579; cursor: pointer; font-size: 13px; }
+        .brand-title { font-weight: 700; color: #3390ec; font-size: 18px; }
+        .my-profile { font-size: 13px; color: #707579; }
+        .logout-btn { background: none; border: none; color: #e53935; cursor: pointer; font-size: 13px; }
         .users-list { flex: 1; overflow-y: auto; }
         .user-item { display: flex; align-items: center; padding: 12px 15px; cursor: pointer; transition: background 0.15s; }
         .user-item:hover { background: #f4f4f5; }
@@ -85,17 +86,20 @@
 
     <!-- Экран входа -->
     <div id="login-screen">
-        <h2>Telegram Web</h2>
+        <h2>Voicer</h2>
         <p>Введи свое имя, чтобы войти в сеть</p>
-        <input type="text" id="username-input" placeholder="Например: Алекс">
-        <button onclick="login()">Продолжить</button>
+        <input type="text" id="username-input" placeholder="Например: Алекс" onkeypress="if(event.key==='Enter') login()">
+        <button id="login-btn" onclick="login()">Продолжить</button>
     </div>
 
     <!-- Основное окно -->
     <div id="app">
         <div class="sidebar">
             <div class="sidebar-header">
-                <span class="my-profile" id="my-name-display"></span>
+                <div>
+                    <div class="brand-title">Voicer</div>
+                    <div class="my-profile" id="my-name-display"></div>
+                </div>
                 <button class="logout-btn" onclick="logout()">Выйти</button>
             </div>
             <div class="users-list" id="users-list"></div>
@@ -144,68 +148,82 @@
         </div>
     </div>
     <script>
-        // Твои настройки Supabase
         const SUPABASE_URL = 'https://supabase.co';
         const SUPABASE_KEY = 'sb_publishable_gRT-TbSg2FyZvKsS0Dd_nw_egxG_L4R';
-        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        let db = null;
 
-        let currentUser = localStorage.getItem('tg_username') || '';
+        try {
+            if (window.supabase) {
+                db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            }
+        } catch (e) {
+            console.error('Ошибка инициализации базы:', e);
+        }
+
+        let currentUser = localStorage.getItem('voicer_username') || '';
         let selectedUser = null;
         let peer = null;
-        let myPeerId = '';
         let currentCall = null;
         let localStream = null;
-        let usersCache = [];
 
         if (currentUser) {
             startApp();
         }
 
         function login() {
-            const name = document.getElementById('username-input').value.trim();
-            if (!name) return alert('Введи имя!');
+            const input = document.getElementById('username-input');
+            const name = input.value.trim();
+            if (!name) {
+                alert('Введи имя!');
+                return;
+            }
             currentUser = name;
-            localStorage.setItem('tg_username', name);
+            localStorage.setItem('voicer_username', name);
             startApp();
         }
 
         function logout() {
-            localStorage.removeItem('tg_username');
+            localStorage.removeItem('voicer_username');
             location.reload();
         }
 
         function startApp() {
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('app').style.display = 'flex';
-            document.getElementById('my-name-display').innerText = currentUser;
+            document.getElementById('my-name-display').innerText = 'Вы: ' + currentUser;
 
-            // Инициализация PeerJS для звонков
-            peer = new Peer();
-            peer.on('open', async (id) => {
-                myPeerId = id;
-                await db.from('users').upsert({ id: currentUser, username: currentUser, peer_id: id, online_at: new Date() });
-                loadUsers();
-            });
+            if (!db) {
+                alert('Не удалось подключиться к базе данных. Проверь интернет или VPN.');
+                return;
+            }
 
-            // Обработка входящего звонка
-            peer.on('call', (call) => {
-                const isVideo = call.metadata && call.metadata.video;
-                const callerName = (call.metadata && call.metadata.caller) || 'Собеседник';
-                
-                document.getElementById('call-modal').style.display = 'flex';
-                document.getElementById('call-status-text').innerText = `Входящий ${isVideo ? 'видео' : 'аудио'}звонок от ${callerName}...`;
-                document.getElementById('video-grid').style.display = isVideo ? 'flex' : 'none';
+            if (window.Peer) {
+                peer = new Peer();
+                peer.on('open', async (id) => {
+                    await db.from('users').upsert({ id: currentUser, username: currentUser, peer_id: id, online_at: new Date() });
+                    loadUsers();
+                });
 
-                document.getElementById('call-controls').innerHTML = `
-                    <button class="accept-call-btn" onclick="answerIncomingCall()">Ответить</button>
-                    <button class="end-call-btn" onclick="endCall()">Сбросить</button>
-                `;
+                peer.on('call', (call) => {
+                    const isVideo = call.metadata && call.metadata.video;
+                    const callerName = (call.metadata && call.metadata.caller) || 'Собеседник';
+                    
+                    document.getElementById('call-modal').style.display = 'flex';
+                    document.getElementById('call-status-text').innerText = `Входящий ${isVideo ? 'видео' : 'аудио'}звонок от ${callerName}...`;
+                    document.getElementById('video-grid').style.display = isVideo ? 'flex' : 'none';
 
-                window.incomingCallObj = call;
-                window.incomingIsVideo = isVideo;
-            });
+                    document.getElementById('call-controls').innerHTML = `
+                        <button class="accept-call-btn" onclick="answerIncomingCall()">Ответить</button>
+                        <button class="end-call-btn" onclick="endCall()">Сбросить</button>
+                    `;
 
-            // Подписка на обновления списка людей и сообщений в реальном времени
+                    window.incomingCallObj = call;
+                    window.incomingIsVideo = isVideo;
+                });
+            } else {
+                db.from('users').upsert({ id: currentUser, username: currentUser, online_at: new Date() }).then(loadUsers);
+            }
+
             db.channel('public:all')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, () => loadUsers())
                 .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
@@ -220,7 +238,6 @@
         async function loadUsers() {
             const { data } = await db.from('users').select('*');
             if (!data) return;
-            usersCache = data;
             const list = document.getElementById('users-list');
             list.innerHTML = '';
 
@@ -289,9 +306,8 @@
             });
         }
 
-        // Логика исходящего звонка
         async function initiateCall(withVideo) {
-            if (!selectedUser) return;
+            if (!selectedUser || !peer) return;
             const { data } = await db.from('users').select('peer_id').eq('username', selectedUser.username).single();
             if (!data || !data.peer_id) return alert('Пользователь сейчас не в сети!');
 
@@ -314,11 +330,10 @@
 
                 currentCall.on('close', endCall);
             } catch (err) {
-                alert('Не удалось получить доступ к микрофону или камере: ' + err.message);
+                alert('Нет доступа к микрофону или камере: ' + err.message);
             }
         }
 
-        // Ответ на входящий звонок
         async function answerIncomingCall() {
             const call = window.incomingCallObj;
             const withVideo = window.incomingIsVideo;
