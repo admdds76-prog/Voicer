@@ -29,13 +29,16 @@
         .sidebar { width: 320px; border-right: 1px solid #dfe1e5; display: flex; flex-direction: column; background: #ffffff; }
         .sidebar-header { padding: 14px 15px; border-bottom: 1px solid #dfe1e5; display: flex; justify-content: space-between; align-items: center; }
         .brand-title { font-weight: 700; color: #3390ec; font-size: 18px; }
-        .my-profile-btn { background: #f4f4f5; border: none; padding: 6px 12px; border-radius: 14px; font-size: 13px; font-weight: 600; color: #222; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .my-profile-btn { background: #f4f4f5; border: none; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #222; cursor: pointer; display: flex; align-items: center; gap: 8px; }
         .my-profile-btn:hover { background: #e4e4e7; }
+        .mini-ava { width: 26px; height: 26px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-size: 13px; font-weight: bold; overflow: hidden; flex-shrink: 0; }
+        .mini-ava img, .avatar img, .profile-big-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
         .users-list { flex: 1; overflow-y: auto; }
         .user-item { display: flex; align-items: center; padding: 12px 15px; cursor: pointer; transition: background 0.15s; }
         .user-item:hover { background: #f4f4f5; }
         .user-item.active { background: #3390ec; color: white; }
-        .avatar { width: 46px; height: 46px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px; margin-right: 12px; flex-shrink: 0; }
+        .avatar { width: 46px; height: 46px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px; margin-right: 12px; flex-shrink: 0; overflow: hidden; }
         .user-item.active .avatar { background: white; color: #3390ec; }
         .user-info { overflow: hidden; flex: 1; }
         .user-name-row { display: flex; align-items: center; gap: 5px; }
@@ -75,9 +78,11 @@
         @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         .profile-top { background: #3390ec; color: white; padding: 24px 20px; text-align: center; position: relative; }
         .close-modal { position: absolute; top: 12px; right: 15px; background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; }
-        .profile-big-avatar { width: 76px; height: 76px; border-radius: 50%; background: white; color: #3390ec; font-size: 34px; font-weight: bold; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
-        .id-pill { display: inline-block; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; margin-top: 6px; }
-        .profile-body { padding: 20px; max-height: 70vh; overflow-y: auto; }
+        .profile-big-avatar { width: 84px; height: 84px; border-radius: 50%; background: white; color: #3390ec; font-size: 36px; font-weight: bold; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); overflow: hidden; position: relative; }
+        .upload-photo-btn { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5); color: white; padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: inline-block; }
+        .upload-photo-btn:hover { background: rgba(255,255,255,0.32); }
+        .id-pill { display: inline-block; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; margin-top: 4px; }
+        .profile-body { padding: 20px; max-height: 68vh; overflow-y: auto; }
         .field-label { font-size: 12px; color: #3390ec; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
         .field-value { font-size: 15px; color: #222; margin-bottom: 16px; word-break: break-word; }
         .profile-input { width: 100%; padding: 10px 12px; border: 1px solid #dfe1e5; border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none; }
@@ -133,7 +138,7 @@
             <div class="sidebar-header">
                 <div class="brand-title">Voicer 🔒</div>
                 <button class="my-profile-btn" onclick="openMyProfile()">
-                    <span id="my-avatar-mini">👤</span>
+                    <div class="mini-ava" id="my-avatar-mini">👤</div>
                     <span id="my-name-display">Профиль</span>
                 </button>
             </div>
@@ -177,6 +182,10 @@
             <div class="profile-top">
                 <button class="close-modal" onclick="document.getElementById('my-profile-modal').style.display='none'">✕</button>
                 <div class="profile-big-avatar" id="edit-avatar-preview"></div>
+                <div>
+                    <input type="file" id="avatar-file-input" accept="image/*" style="display: none;" onchange="handleAvatarFile(event)">
+                    <button class="upload-photo-btn" onclick="document.getElementById('avatar-file-input').click()">📷 Загрузить фото из файлов</button>
+                </div>
                 <h3 id="edit-name-title"></h3>
                 <div class="id-pill" id="edit-id-badge"></div>
             </div>
@@ -185,9 +194,6 @@
 
                 <div class="field-label">Имя (можно менять в любое время)</div>
                 <input type="text" class="profile-input" id="edit-name-input" maxlength="25" placeholder="Ваше имя">
-
-                <div class="field-label">Аватар (смайлик или буква)</div>
-                <input type="text" class="profile-input" id="edit-avatar-input" maxlength="2" placeholder="Например: 🚀 или А">
 
                 <div class="field-label">О себе (описание профиля)</div>
                 <input type="text" class="profile-input" id="edit-bio-input" maxlength="100" placeholder="Напишите пару слов о себе...">
@@ -240,6 +246,7 @@
         let authMode = 'login';
         let myUid = '';
         let myProfileData = { id: '', user_num: 0, username: '', bio: '', avatar: '', nft: '' };
+        let tempAvatarData = '';
         let selectedUser = null;
         let peer = null;
         let currentCall = null;
@@ -261,6 +268,15 @@
                 <circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/>
             </svg>
         `;
+
+        // Отрисовка либо загруженного фото, либо первой буквы имени
+        function renderAvatarContent(avatarVal, username) {
+            if (avatarVal && avatarVal.startsWith('data:image')) {
+                return `<img src="${avatarVal}" alt="ava">`;
+            }
+            const letter = (avatarVal || (username ? username[0] : '?')).toUpperCase();
+            return letter;
+        }
 
         function getNftHtml(nftCode) {
             if (nftCode === 'heart_locket_110') {
@@ -286,7 +302,6 @@
             document.getElementById('auth-submit-btn').innerText = mode === 'register' ? 'Создать аккаунт' : 'Войти';
         }
 
-        // Проверяем активную сессию при открытии страницы
         window.addEventListener('DOMContentLoaded', async () => {
             if (!db) return;
             const { data } = await db.auth.getSession();
@@ -408,17 +423,46 @@
                 })
                 .subscribe();
         }
+        // Сжатие и загрузка фото из файлов на аватарку
+        function handleAvatarFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const size = 200; // Сжимаем до 200x200 для быстрой загрузки
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext('2d');
+
+                    // Обрезаем по центру в квадрат
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+                    tempAvatarData = canvas.toDataURL('image/jpeg', 0.8);
+                    document.getElementById('edit-avatar-preview').innerHTML = `<img src="${tempAvatarData}" alt="ava">`;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
         function updateMyHeaderUI() {
-            document.getElementById('my-avatar-mini').innerText = myProfileData.avatar || myProfileData.username[0].toUpperCase();
+            document.getElementById('my-avatar-mini').innerHTML = renderAvatarContent(myProfileData.avatar, myProfileData.username);
             document.getElementById('my-name-display').innerText = myProfileData.username + (myProfileData.nft ? ' 💖' : '');
         }
 
         function openMyProfile() {
-            document.getElementById('edit-avatar-preview').innerText = myProfileData.avatar || myProfileData.username[0].toUpperCase();
+            tempAvatarData = myProfileData.avatar || '';
+            document.getElementById('edit-avatar-preview').innerHTML = renderAvatarContent(myProfileData.avatar, myProfileData.username);
             document.getElementById('edit-name-title').innerText = myProfileData.username;
             document.getElementById('edit-id-badge').innerText = 'Постоянный ID: ' + myProfileData.user_num;
             document.getElementById('edit-name-input').value = myProfileData.username;
-            document.getElementById('edit-avatar-input').value = myProfileData.avatar || '';
             document.getElementById('edit-bio-input').value = myProfileData.bio || '';
             document.getElementById('my-nft-container').innerHTML = getNftHtml(myProfileData.nft);
             document.getElementById('my-profile-modal').style.display = 'flex';
@@ -427,11 +471,11 @@
         async function saveMyProfile() {
             const newName = document.getElementById('edit-name-input').value.trim();
             if (!newName) return alert('Имя не может быть пустым!');
-            const newAvatar = document.getElementById('edit-avatar-input').value.trim() || newName[0].toUpperCase();
             const newBio = document.getElementById('edit-bio-input').value.trim();
+            const finalAvatar = (tempAvatarData && tempAvatarData.startsWith('data:image')) ? tempAvatarData : newName[0].toUpperCase();
 
             myProfileData.username = newName;
-            myProfileData.avatar = newAvatar;
+            myProfileData.avatar = finalAvatar;
             myProfileData.bio = newBio;
 
             updateMyHeaderUI();
@@ -439,21 +483,20 @@
 
             await db.from('users').update({
                 username: newName,
-                avatar: newAvatar,
+                avatar: finalAvatar,
                 bio: newBio
             }).eq('id', myUid);
         }
 
         function openUserProfile() {
             if (!selectedUser) return;
-            document.getElementById('view-avatar').innerText = selectedUser.avatar || selectedUser.username[0].toUpperCase();
+            document.getElementById('view-avatar').innerHTML = renderAvatarContent(selectedUser.avatar, selectedUser.username);
             document.getElementById('view-name').innerText = selectedUser.username;
             document.getElementById('view-id-badge').innerText = 'Постоянный ID: ' + (selectedUser.user_num || '—');
             document.getElementById('view-bio').innerText = selectedUser.bio || 'Пользователь пока не добавил описание.';
             document.getElementById('view-nft-container').innerHTML = getNftHtml(selectedUser.nft);
             document.getElementById('user-profile-modal').style.display = 'flex';
         }
-
         async function loadUsers() {
             const { data } = await db.from('users').select('*');
             if (!data) return;
@@ -464,17 +507,17 @@
                 if (u.id === myUid) return;
                 if (selectedUser && selectedUser.id === u.id) {
                     selectedUser = u;
-                    document.getElementById('chat-avatar').innerText = u.avatar || u.username[0].toUpperCase();
+                    document.getElementById('chat-avatar').innerHTML = renderAvatarContent(u.avatar, u.username);
                     document.getElementById('chat-username').innerHTML = u.username + (u.nft ? ' <span title="Heart Locket #110">💖</span>' : '');
                 }
                 const div = document.createElement('div');
                 div.className = 'user-item' + (selectedUser && selectedUser.id === u.id ? ' active' : '');
                 div.onclick = () => selectChat(u);
-                const ava = u.avatar || u.username[0].toUpperCase();
+                const avaHtml = renderAvatarContent(u.avatar, u.username);
                 const badge = u.nft ? '<span class="nft-mini-badge" title="Heart Locket #110">💖</span>' : '';
                 const subtext = u.bio ? u.bio : `ID: ${u.user_num || '—'}`;
                 div.innerHTML = `
-                    <div class="avatar">${ava}</div>
+                    <div class="avatar">${avaHtml}</div>
                     <div class="user-info">
                         <div class="user-name-row">
                             <span class="user-name">${u.username}</span>
@@ -493,7 +536,7 @@
             document.getElementById('empty-state').style.display = 'none';
             document.getElementById('active-chat').style.display = 'flex';
             document.getElementById('chat-username').innerHTML = user.username + (user.nft ? ' <span title="Heart Locket #110">💖</span>' : '');
-            document.getElementById('chat-avatar').innerText = user.avatar || user.username[0].toUpperCase();
+            document.getElementById('chat-avatar').innerHTML = renderAvatarContent(user.avatar, user.username);
             loadUsers();
 
             const box = document.getElementById('messages-box');
