@@ -89,66 +89,59 @@
         .plus-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); flex-shrink: 0; vertical-align: middle; }
         .plus-badge.on-blue { background: rgba(255, 255, 255, 0.25); }
         .user-item.active .plus-badge { background: rgba(255, 255, 255, 0.28); }
+        .pin-badge { font-size: 12px; margin-left: auto; flex-shrink: 0; }
 
         .users-list { flex: 1; overflow-y: auto; }
-        .user-item { display: flex; align-items: center; padding: 10px 12px 10px 15px; cursor: pointer; transition: background 0.15s; gap: 6px; }
+        .user-item { display: flex; align-items: center; padding: 11px 15px; cursor: pointer; transition: background 0.15s; }
         .user-item:hover { background: var(--bg-secondary); }
-        .user-item.pinned-item { background: rgba(51, 144, 236, 0.06); }
         .user-item.active { background: var(--accent); color: white; }
-        .avatar { width: 46px; height: 46px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px; margin-right: 6px; flex-shrink: 0; overflow: hidden; }
+        .avatar { width: 46px; height: 46px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px; margin-right: 12px; flex-shrink: 0; overflow: hidden; }
         .user-item.active .avatar { background: white; color: var(--accent); }
-        .user-info { overflow: hidden; flex: 1; min-width: 0; }
+        .user-info { overflow: hidden; flex: 1; }
         .user-name-row { display: flex; align-items: center; gap: 5px; }
         .user-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-status { font-size: 13px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-item.active .user-status { color: #e0effc; }
-        .chat-row-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-        .chat-mini-btn { background: transparent; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; opacity: 0.65; transition: 0.15s; color: inherit; }
-        .chat-mini-btn:hover, .chat-mini-btn.pinned-on { opacity: 1; background: rgba(0,0,0,0.08); }
-        .user-item.active .chat-mini-btn:hover { background: rgba(255,255,255,0.2); }
-        .chat-area { flex: 1; height: 100%; display: flex; flex-direction: column; background-color: var(--chat-bg); background-image: radial-gradient(var(--chat-dots) 1px, transparent 1px); background-size: 20px 20px; position: relative; min-width: 0; }
+        .chat-area { flex: 1; height: 100%; display: flex; flex-direction: column; background-color: var(--chat-bg); background-image: radial-gradient(var(--chat-dots) 1px, transparent 1px); background-size: 20px 20px; position: relative; min-width: 0; overflow: hidden; }
         #active-chat { display: none; flex-direction: column; height: 100%; width: 100%; overflow: hidden; }
-        .chat-header { height: 60px; flex-shrink: 0; background: var(--bg-main); border-bottom: 1px solid var(--border-color); padding: 0 14px; display: flex; justify-content: space-between; align-items: center; }
-        .chat-user-clickable { display: flex; align-items: center; cursor: pointer; padding: 4px 6px; border-radius: 10px; transition: 0.15s; min-width: 0; overflow: hidden; }
+        .chat-header { height: 60px; flex-shrink: 0; background: var(--bg-main); border-bottom: 1px solid var(--border-color); padding: 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .chat-user-clickable { display: flex; align-items: center; cursor: pointer; padding: 4px 6px; border-radius: 10px; transition: 0.15s; min-width: 0; flex: 1; overflow: hidden; }
         .chat-user-clickable:hover { background: var(--bg-secondary); }
-        .chat-title { font-weight: 600; font-size: 16px; color: var(--text-main); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-title { font-weight: 600; font-size: 15px; color: var(--text-main); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .call-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
-        .icon-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; justify-content: center; align-items: center; transition: 0.2s; flex-shrink: 0; }
+        .icon-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 15px; display: flex; justify-content: center; align-items: center; transition: 0.2s; flex-shrink: 0; }
         .icon-btn:hover { background: var(--bg-hover); }
-        .mute-chat-btn { background: var(--bg-secondary); border: none; padding: 0 11px; height: 34px; border-radius: 18px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 4px; transition: 0.2s; flex-shrink: 0; }
+        .icon-btn.pinned-active { background: var(--accent); color: white; }
+        .mute-chat-btn { background: var(--bg-secondary); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; }
         .mute-chat-btn:hover { background: var(--bg-hover); }
         .mute-chat-btn.muted { background: #ffebee; color: #d32f2f; }
 
-        /* Сообщения, реакции и всплывающее меню действий */
-        .messages { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-        .msg-wrap { display: flex; flex-direction: column; max-width: 76%; position: relative; }
-        .msg-wrap.in { align-self: flex-start; align-items: flex-start; }
-        .msg-wrap.out { align-self: flex-end; align-items: flex-end; }
-        .msg { padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.15); cursor: pointer; transition: transform 0.1s; }
-        .msg:active { transform: scale(0.98); }
-        .msg-wrap.in .msg { background: var(--msg-in); color: var(--text-main); border-bottom-left-radius: 4px; }
-        .msg-wrap.out .msg { background: var(--msg-out); color: var(--text-main); border-bottom-right-radius: 4px; }
-        .msg-photo { max-width: 100%; max-height: 300px; border-radius: 10px; display: block; margin-bottom: 2px; }
+        .messages { flex: 1; padding: 14px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; }
+        .msg { max-width: 78%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; position: relative; word-wrap: break-word; overflow-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.15); cursor: pointer; user-select: none; }
+        .msg.in { align-self: flex-start; background: var(--msg-in); color: var(--text-main); border-bottom-left-radius: 4px; }
+        .msg.out { align-self: flex-end; background: var(--msg-out); color: var(--text-main); border-bottom-right-radius: 4px; }
+        .msg-photo-wrap { position: relative; display: inline-block; max-width: 100%; }
+        .msg-photo { max-width: 100%; max-height: 280px; border-radius: 10px; display: block; margin-bottom: 2px; }
+        .photo-zoom-btn { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.55); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .msg-reactions-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+        .reaction-pill { display: inline-flex; align-items: center; gap: 3px; background: rgba(51, 144, 236, 0.14); border: 1px solid rgba(51, 144, 236, 0.35); color: var(--text-main); padding: 2px 7px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; user-select: none; }
+        .reaction-pill.mine { background: var(--accent); color: #ffffff; border-color: var(--accent); }
         .msg-time { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 4px; }
 
-        /* Реакции под сообщением */
-        .msg-reactions-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-        .reaction-pill { background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 12px; padding: 2px 7px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
-        .reaction-pill.mine { background: var(--plus-card-bg); border-color: var(--accent); color: var(--accent); }
+        /* Всплывающая панель реакций прямо над сообщением */
+        .msg-ctx-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: transparent; z-index: 110; }
+        .msg-ctx-box { position: fixed; background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 26px; padding: 6px 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.22); display: flex; align-items: center; gap: 4px; animation: popIn 0.12s ease-out; max-width: 94vw; }
+        .msg-ctx-reactions { display: flex; align-items: center; gap: 2px; }
+        .react-pick-btn { background: transparent; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s; flex-shrink: 0; }
+        .react-pick-btn:hover { transform: scale(1.2); background: var(--bg-secondary); }
+        .msg-ctx-del-btn { background: #ffebee; color: #d32f2f; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-left: 4px; flex-shrink: 0; }
+        .msg-ctx-del-btn:hover { background: #ffcdd2; }
 
-        /* Всплывающая панель реакций и удаления сообщения */
-        #msg-action-popup { display: none; position: fixed; z-index: 110; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 22px; padding: 6px 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.25); align-items: center; gap: 6px; animation: popIn 0.12s ease-out; }
-        .react-emoji-btn { background: none; border: none; font-size: 20px; cursor: pointer; padding: 3px 5px; border-radius: 50%; transition: transform 0.12s; }
-        .react-emoji-btn:hover { transform: scale(1.25); background: var(--bg-secondary); }
-        .msg-popup-divider { width: 1px; height: 20px; background: var(--border-color); margin: 0 2px; }
-        .msg-del-btn { background: #ffebee; color: #d32f2f; border: none; padding: 5px 10px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-        .msg-del-btn:hover { background: #ffcdd2; }
-
-        .input-area { flex-shrink: 0; background: var(--bg-main); padding: 8px 12px; display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--border-color); width: 100%; }
-        .attach-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 19px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; transition: 0.15s; }
+        .input-area { flex-shrink: 0; background: var(--bg-main); padding: 8px 10px; display: flex; gap: 6px; align-items: center; border-top: 1px solid var(--border-color); width: 100%; }
+        .attach-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; transition: 0.15s; }
         .attach-btn:hover { background: var(--bg-hover); }
-        .input-area input[type="text"] { flex: 1; min-width: 0; width: 100%; border: none; background: var(--bg-secondary); color: var(--text-main); padding: 11px 14px; border-radius: 20px; font-size: 16px; outline: none; }
-        .send-btn { background: var(--accent); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .input-area input[type="text"] { flex: 1; min-width: 0; width: 100%; border: none; background: var(--bg-secondary); color: var(--text-main); padding: 10px 14px; border-radius: 20px; font-size: 16px; outline: none; }
+        .send-btn { background: var(--accent); color: white; border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 17px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
         .send-btn:hover { background: var(--accent-hover); }
         .muted-notice-bar { flex-shrink: 0; background: var(--bg-main); padding: 14px 20px; text-align: center; color: #e53935; font-size: 14px; font-weight: 600; border-top: 1px solid var(--border-color); }
 
@@ -226,11 +219,15 @@
             .chat-area { display: none; width: 100%; }
             #app.chat-open .sidebar { display: none; }
             #app.chat-open .chat-area { display: flex; }
-            .back-btn { display: inline-block !important; margin-right: 6px; background: none; border: none; font-size: 20px; color: var(--text-main); cursor: pointer; flex-shrink: 0; }
-            .chat-header { padding: 0 8px; }
-            .mute-chat-btn { padding: 0 8px; font-size: 12px; height: 32px; }
-            .icon-btn { width: 32px; height: 32px; font-size: 14px; }
-            .call-actions { gap: 4px; }
+            .back-btn { display: inline-block !important; margin-right: 4px; background: none; border: none; font-size: 20px; color: var(--text-main); cursor: pointer; flex-shrink: 0; }
+            .chat-header { padding: 0 8px; gap: 4px; }
+            .chat-user-clickable { padding: 2px 4px; }
+            .chat-user-clickable .avatar { width: 32px !important; height: 32px !important; font-size: 14px !important; margin-right: 8px; }
+            .chat-title { font-size: 14px; }
+            #chat-subtitle { font-size: 10px !important; }
+            .icon-btn, .mute-chat-btn { width: 30px; height: 30px; font-size: 14px; }
+            .call-actions { gap: 3px; }
+            .react-pick-btn { width: 32px; height: 32px; font-size: 18px; }
         }
         .back-btn { display: none; }
     </style>
@@ -398,9 +395,9 @@
         </div>
     </div>
 
-    <!-- Меню действий с сообщением (реакции + удаление) -->
+    <!-- Всплывающая панель реакций прямо над сообщением -->
     <div class="msg-ctx-overlay" id="msg-ctx-modal" onclick="if(event.target===this) closeMsgMenu()">
-        <div class="msg-ctx-box">
+        <div class="msg-ctx-box" id="msg-ctx-box">
             <div class="msg-ctx-reactions">
                 <button class="react-pick-btn" onclick="toggleMsgReaction('❤️')">❤️</button>
                 <button class="react-pick-btn" onclick="toggleMsgReaction('👍')">👍</button>
@@ -409,7 +406,7 @@
                 <button class="react-pick-btn" onclick="toggleMsgReaction('😮')">😮</button>
                 <button class="react-pick-btn" onclick="toggleMsgReaction('😢')">😢</button>
             </div>
-            <button class="msg-ctx-del-btn" id="msg-ctx-delete-btn" onclick="deleteSelectedMessage()">🗑️ Удалить сообщение</button>
+            <button class="msg-ctx-del-btn" id="msg-ctx-delete-btn" onclick="deleteSelectedMessage()" title="Удалить сообщение">🗑️</button>
         </div>
     </div>
 
@@ -612,7 +609,7 @@
             }
             return emailVal || 'Не указана';
         }
-        const HEART_LOCKET_SVG = `<svg viewBox="0 0 100 100" width="54" height="54"><path d="M35 22 L40 12 L50 18 L60 12 L65 22 Z" fill="#ffd700" stroke="#222" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="50" cy="15" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="60" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="#ff3b8d" stroke="#ffd700" stroke-width="6"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="none" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="14" fill="#ffd700" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="9" fill="#ff3b8d" stroke="#222" stroke-width="2"/><circle cx="47" cy="47" r="2.5" fill="#fff"/><circle cx="26" cy="48" r="4" fill="#a855f7" stroke="#222" stroke-width="2"/><circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#22c55e" stroke-width="2"/><circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/></svg>`;
+        const HEART_LOCKET_SVG = `<svg viewBox="0 0 100 100" width="54" height="54"><path d="M35 22 L40 12 L50 18 L60 12 L65 22 Z" fill="#ffd700" stroke="#222" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="50" cy="15" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="60" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="#ff3b8d" stroke="#ffd700" stroke-width="6"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="none" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="14" fill="#ffd700" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="9" fill="#ff3b8d" stroke="#222" stroke-width="2"/><circle cx="47" cy="47" r="2.5" fill="#fff"/><circle cx="26" cy="48" r="4" fill="#a855f7" stroke="#222" stroke-width="2"/><circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#222" stroke-width="2"/><circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/></svg>`;
 
         const PLUSH_PEPE_SVG = `<svg viewBox="0 0 100 100" width="56" height="56"><defs><linearGradient id="pepeGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="45%" stop-color="#ec4899"/><stop offset="80%" stop-color="#f97316"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs><ellipse cx="28" cy="78" rx="9" ry="7" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><path d="M62 76 L76 64 L82 70 L68 84 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2" stroke-linejoin="round"/><path d="M30 40 C26 55 26 78 48 82 C68 84 68 58 60 40 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><ellipse cx="45" cy="30" rx="18" ry="14" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><ellipse cx="46" cy="35" rx="15" ry="5" fill="#38bdf8" stroke="#111" stroke-width="2"/><line x1="33" y1="35" x2="59" y2="35" stroke="#111" stroke-width="1.5"/><circle cx="38" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/><circle cx="36" cy="16" r="1.5" fill="#fff"/><circle cx="40" cy="16" r="1.5" fill="#fff"/><circle cx="36" cy="20" r="1.5" fill="#fff"/><circle cx="40" cy="20" r="1.5" fill="#fff"/><circle cx="53" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/><circle cx="51" cy="16" r="1.5" fill="#fff"/><circle cx="55" cy="16" r="1.5" fill="#fff"/><circle cx="51" cy="20" r="1.5" fill="#fff"/><circle cx="55" cy="20" r="1.5" fill="#fff"/><path d="M48 73 C36 64 33 54 38 49 C42 45 46 48 48 52 C50 48 54 45 58 49 C63 54 60 64 48 73 Z" fill="#ffffff"/><path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="url(#pepeGrad)" stroke-width="5" stroke-linecap="round"/><path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round"/><circle cx="45" cy="12" r="1.5" fill="#fff"/><circle cx="38" cy="54" r="1.5" fill="#fde047"/></svg>`;
 
@@ -652,7 +649,6 @@
                 startApp(data.session.user, null, false);
             }
         });
-
         function openOtpVerifyStep(email, regName) {
             pendingVerifyEmail = email;
             pendingVerifyName = regName || '';
@@ -1337,9 +1333,27 @@
                 sender: msgEl.dataset.sender,
                 reactions: reactions
             };
+
             const delBtn = document.getElementById('msg-ctx-delete-btn');
             delBtn.style.display = (activeCtxMsg.sender === myUid) ? 'flex' : 'none';
-            document.getElementById('msg-ctx-modal').style.display = 'flex';
+
+            const overlay = document.getElementById('msg-ctx-modal');
+            const box = document.getElementById('msg-ctx-box');
+            overlay.style.display = 'block';
+
+            const rect = msgEl.getBoundingClientRect();
+            const boxW = box.offsetWidth || 270;
+            const boxH = box.offsetHeight || 48;
+
+            let left = rect.left + (rect.width / 2) - (boxW / 2);
+            if (left < 10) left = 10;
+            if (left + boxW > window.innerWidth - 10) left = window.innerWidth - boxW - 10;
+
+            let top = rect.top - boxH - 8;
+            if (top < 66) top = rect.bottom + 8;
+
+            box.style.left = left + 'px';
+            box.style.top = top + 'px';
         }
 
         function closeMsgMenu() {
@@ -1393,14 +1407,14 @@
             div.dataset.reactions = JSON.stringify(msg.reactions || {});
 
             div.onclick = (e) => {
-                if (e.target.tagName === 'IMG' || e.target.classList.contains('reaction-pill')) return;
+                if (e.target.classList.contains('reaction-pill')) return;
                 openMsgMenu(msg.id);
             };
 
             const reactionsHtml = buildReactionsHtml(msg.id, msg.reactions || {});
 
             if (msg.text && msg.text.startsWith('data:image')) {
-                div.innerHTML = `<img src="${msg.text}" class="msg-photo" onclick="openPhotoViewer(this.src)" alt="photo"><div class="msg-reactions-bar">${reactionsHtml}</div><div class="msg-time">${time}</div>`;
+                div.innerHTML = `<img src="${msg.text}" class="msg-photo" ondblclick="event.stopPropagation(); openPhotoViewer(this.src)" alt="photo"><div class="msg-reactions-bar">${reactionsHtml}</div><div class="msg-time">${time}</div>`;
             } else {
                 const safeDiv = document.createElement('div');
                 safeDiv.innerText = msg.text;
