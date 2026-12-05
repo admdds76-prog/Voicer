@@ -51,7 +51,7 @@
         /* Холст падающего снега для Voicer Plus */
         #snow-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 95; display: none; }
 
-        /* Экран входа и регистрации */
+        /* Экран входа, регистрации и ввода кода из письма */
         #login-screen { background: var(--bg-main); padding: 36px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); text-align: center; width: 370px; z-index: 10; }
         #login-screen h2 { color: var(--accent); margin-bottom: 6px; font-size: 28px; }
         #login-screen p { color: var(--text-muted); font-size: 14px; margin-bottom: 18px; }
@@ -60,6 +60,11 @@
         .auth-tab.active { background: var(--bg-main); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
         #login-screen input { width: 100%; padding: 12px 14px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 15px; margin-bottom: 12px; outline: none; }
         #login-screen input:focus { border-color: var(--accent); }
+        #otp-code-input { text-align: center; font-size: 22px !important; font-weight: 700; letter-spacing: 6px; font-family: monospace; }
+        .otp-info-box { background: var(--plus-card-bg); border: 1px solid var(--plus-card-border); color: var(--text-main); padding: 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; margin-bottom: 14px; }
+        .otp-actions-row { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13px; }
+        .text-link-btn { background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer; font-size: 13px; }
+        .text-link-btn:hover { text-decoration: underline; }
         #login-screen button.submit-btn { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 4px; }
         #login-screen button.submit-btn:hover { background: var(--accent-hover); }
 
@@ -223,16 +228,33 @@
         <h2>Voicer</h2>
         <p>Защищенный мессенджер и звонки</p>
         
-        <div class="auth-tabs">
-            <button class="auth-tab active" id="tab-login" onclick="switchAuthMode('login')">Вход</button>
-            <button class="auth-tab" id="tab-register" onclick="switchAuthMode('register')">Регистрация</button>
+        <!-- Шаг 1: Вход или Регистрация -->
+        <div id="auth-form-step">
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tab-login" onclick="switchAuthMode('login')">Вход</button>
+                <button class="auth-tab" id="tab-register" onclick="switchAuthMode('register')">Регистрация</button>
+            </div>
+
+            <input type="text" id="reg-name-input" placeholder="Ваше имя (например: Алекс)" style="display: none;">
+            <input type="email" id="email-input" placeholder="Email (почта)">
+            <input type="password" id="password-input" placeholder="Пароль (минимум 6 символов)" onkeypress="if(event.key==='Enter') handleAuth()">
+            
+            <button class="submit-btn" id="auth-submit-btn" onclick="handleAuth()">Войти</button>
         </div>
 
-        <input type="text" id="reg-name-input" placeholder="Ваше имя (например: Алекс)" style="display: none;">
-        <input type="email" id="email-input" placeholder="Email (почта)">
-        <input type="password" id="password-input" placeholder="Пароль (минимум 6 символов)" onkeypress="if(event.key==='Enter') handleAuth()">
-        
-        <button class="submit-btn" id="auth-submit-btn" onclick="handleAuth()">Войти</button>
+        <!-- Шаг 2: Подтверждение почты 6-значным кодом от Voicer -->
+        <div id="otp-verify-step" style="display: none;">
+            <div class="otp-info-box">
+                Мы отправили 6-значный код от <b>Voicer</b> на почту<br>
+                <b id="otp-target-email" style="color: var(--accent);"></b>
+            </div>
+            <input type="text" id="otp-code-input" maxlength="8" inputmode="numeric" placeholder="000000" onkeypress="if(event.key==='Enter') verifyEmailOtp()">
+            <button class="submit-btn" id="otp-verify-btn" onclick="verifyEmailOtp()">Подтвердить код</button>
+            <div class="otp-actions-row">
+                <button class="text-link-btn" onclick="cancelOtpStep()">← Назад</button>
+                <button class="text-link-btn" id="resend-otp-btn" onclick="resendEmailOtp()">Отправить код повторно</button>
+            </div>
+        </div>
     </div>
 
     <div id="app">
@@ -407,7 +429,6 @@
             document.getElementById('theme-toggle-btn').innerText = isDark ? '☀️' : '🌙';
         }
 
-        // Движок падающего снега (эксклюзивно для Voicer Plus)
         let snowAnimId = null;
         let snowflakes = [];
 
@@ -481,6 +502,8 @@
             document.getElementById('my-plus-banner').innerHTML = getMyPlusBannerHtml();
         }
         let authMode = 'login';
+        let pendingVerifyEmail = '';
+        let pendingVerifyName = '';
         let myUid = '';
         let mySessionId = localStorage.getItem('voicer_session_id') || '';
         let isKickedOut = false;
@@ -719,7 +742,7 @@
             document.getElementById('tab-login').classList.toggle('active', mode === 'login');
             document.getElementById('tab-register').classList.toggle('active', mode === 'register');
             document.getElementById('reg-name-input').style.display = mode === 'register' ? 'block' : 'none';
-            document.getElementById('auth-submit-btn').innerText = mode === 'register' ? 'Создать аккаунт' : 'Войти';
+            document.getElementById('auth-submit-btn').innerText = mode === 'register' ? 'Отправить код на почту' : 'Войти';
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
@@ -730,6 +753,22 @@
                 startApp(data.session.user, null, false);
             }
         });
+        function openOtpVerifyStep(email, regName) {
+            pendingVerifyEmail = email;
+            pendingVerifyName = regName || '';
+            document.getElementById('auth-form-step').style.display = 'none';
+            document.getElementById('otp-verify-step').style.display = 'block';
+            document.getElementById('otp-target-email').innerText = email;
+            const codeInput = document.getElementById('otp-code-input');
+            codeInput.value = '';
+            codeInput.focus();
+        }
+
+        function cancelOtpStep() {
+            document.getElementById('otp-verify-step').style.display = 'none';
+            document.getElementById('auth-form-step').style.display = 'block';
+        }
+
         async function handleAuth() {
             if (!db) return alert('Ошибка подключения к базе.');
             const email = document.getElementById('email-input').value.trim();
@@ -746,7 +785,7 @@
             if (authMode === 'register') {
                 if (!regName) {
                     btn.disabled = false;
-                    btn.innerText = 'Создать аккаунт';
+                    btn.innerText = 'Отправить код на почту';
                     return alert('Введи свое имя для регистрации!');
                 }
                 const { data, error } = await db.auth.signUp({
@@ -755,10 +794,15 @@
                     options: { data: { display_name: regName } }
                 });
                 btn.disabled = false;
-                btn.innerText = 'Создать аккаунт';
+                btn.innerText = 'Отправить код на почту';
 
                 if (error) return alert('Ошибка регистрации: ' + error.message);
-                if (data && data.user) {
+
+                if (data && data.user && !data.session) {
+                    openOtpVerifyStep(email, regName);
+                    return;
+                }
+                if (data && data.user && data.session) {
                     startApp(data.user, regName, true);
                 }
             } else {
@@ -769,13 +813,54 @@
                 btn.disabled = false;
                 btn.innerText = 'Войти';
 
-                if (error) return alert('Ошибка входа: ' + error.message);
+                if (error) {
+                    if (error.message && error.message.toLowerCase().includes('email not confirmed')) {
+                        await db.auth.resend({ type: 'signup', email: email });
+                        openOtpVerifyStep(email, '');
+                        return;
+                    }
+                    return alert('Ошибка входа: ' + error.message);
+                }
                 if (data && data.user) {
                     startApp(data.user, null, true);
                 }
             }
         }
 
+        async function verifyEmailOtp() {
+            const token = document.getElementById('otp-code-input').value.trim().replace(/\s+/g, '');
+            if (!token || token.length < 6) return alert('Введите 6-значный код из письма от Voicer!');
+
+            const btn = document.getElementById('otp-verify-btn');
+            btn.disabled = true;
+            btn.innerText = 'Проверка...';
+
+            const { data, error } = await db.auth.verifyOtp({
+                email: pendingVerifyEmail,
+                token: token,
+                type: 'signup'
+            });
+
+            btn.disabled = false;
+            btn.innerText = 'Подтвердить код';
+
+            if (error) return alert('Неверный или просроченный код: ' + error.message);
+            if (data && data.user) {
+                startApp(data.user, pendingVerifyName, true);
+            }
+        }
+
+        async function resendEmailOtp() {
+            if (!pendingVerifyEmail) return;
+            const btn = document.getElementById('resend-otp-btn');
+            btn.disabled = true;
+            btn.innerText = 'Отправка...';
+            const { error } = await db.auth.resend({ type: 'signup', email: pendingVerifyEmail });
+            btn.disabled = false;
+            btn.innerText = 'Отправить код повторно';
+            if (error) return alert('Не удалось отправить код: ' + error.message);
+            alert('Новый код подтверждения от Voicer отправлен на ' + pendingVerifyEmail);
+        }
         async function forceKickLocalSession() {
             if (isKickedOut) return;
             isKickedOut = true;
