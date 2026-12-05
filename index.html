@@ -80,7 +80,8 @@
         .profile-big-avatar { width: 84px; height: 84px; border-radius: 50%; background: white; color: #3390ec; font-size: 36px; font-weight: bold; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); overflow: hidden; position: relative; }
         .upload-photo-btn { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5); color: white; padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: inline-block; }
         .upload-photo-btn:hover { background: rgba(255,255,255,0.32); }
-        .id-pill { display: inline-block; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; margin-top: 4px; }
+        .profile-title-row { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 19px; font-weight: 700; }
+        .id-pill { display: inline-block; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; margin-top: 6px; }
         .profile-body { padding: 20px; max-height: 66vh; overflow-y: auto; }
         .field-label { font-size: 12px; color: #3390ec; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
         .field-value { font-size: 15px; color: #222; margin-bottom: 16px; word-break: break-word; }
@@ -88,6 +89,10 @@
         .profile-input:focus { border-color: #3390ec; }
         .save-profile-btn { width: 100%; padding: 11px; background: #3390ec; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
         .logout-link { display: block; text-align: center; margin-top: 12px; color: #e53935; font-size: 13px; cursor: pointer; background: none; border: none; width: 100%; }
+
+        /* Официальная плашка подтверждения внизу профиля (как в Telegram) */
+        .verified-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid #edf0f2; display: flex; align-items: flex-start; gap: 10px; color: #707579; font-size: 13px; line-height: 1.4; text-align: left; }
+        .verified-footer svg { flex-shrink: 0; margin-top: 2px; }
 
         /* Карточки NFT подарков */
         .nft-showcase { background: linear-gradient(135deg, #c97b36, #9e581e); border-radius: 14px; padding: 12px 14px; color: white; display: flex; align-items: center; gap: 14px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(158, 88, 30, 0.25); }
@@ -186,7 +191,7 @@
                     <input type="file" id="avatar-file-input" accept="image/*" style="display: none;" onchange="handleAvatarFile(event)">
                     <button class="upload-photo-btn" onclick="document.getElementById('avatar-file-input').click()">📷 Загрузить фото из файлов</button>
                 </div>
-                <h3 id="edit-name-title"></h3>
+                <div class="profile-title-row" id="edit-name-title"></div>
                 <div class="id-pill" id="edit-id-badge"></div>
             </div>
             <div class="profile-body">
@@ -200,6 +205,7 @@
 
                 <button class="save-profile-btn" onclick="saveMyProfile()">Сохранить изменения</button>
                 <button class="logout-link" onclick="logout()">Выйти из аккаунта</button>
+                <div id="my-verified-container"></div>
             </div>
         </div>
     </div>
@@ -210,7 +216,7 @@
             <div class="profile-top">
                 <button class="close-modal" onclick="document.getElementById('user-profile-modal').style.display='none'">✕</button>
                 <div class="profile-big-avatar" id="view-avatar"></div>
-                <h3 id="view-name"></h3>
+                <div class="profile-title-row" id="view-name"></div>
                 <div class="id-pill" id="view-id-badge"></div>
             </div>
             <div class="profile-body">
@@ -218,6 +224,7 @@
 
                 <div class="field-label">О себе</div>
                 <div class="field-value" id="view-bio">Пользователь пока не добавил описание.</div>
+                <div id="view-verified-container"></div>
             </div>
         </div>
     </div>
@@ -252,6 +259,28 @@
         let currentCall = null;
         let localStream = null;
 
+        // Волнистый значок верификации Voicer (в стиле Telegram, с символом голоса/волны внутри)
+        function getVerifiedBadgeSvg(color, size) {
+            return `
+                <svg viewBox="0 0 24 24" width="${size}" height="${size}" style="flex-shrink:0;">
+                    <path fill="${color}" d="M12 1.5l2.4 1.6 2.9-.2 1.3 2.6 2.6 1.3-.2 2.9 1.6 2.4-1.6 2.4.2 2.9-2.6 1.3-1.3 2.6-2.9-.2L12 22.5l-2.4-1.6-2.9.2-1.3-2.6-2.6-1.3.2-2.9L1.4 12l1.6-2.4-.2-2.9 2.6-1.3 1.3-2.6 2.9.2L12 1.5z"/>
+                    <path fill="#3390ec" d="M8.5 10.5v3h2l3 2.5v-8l-3 2.5h-2zm6.8 1.5c0-1.1-.6-2-1.5-2.5v5c.9-.5 1.5-1.4 1.5-2.5z" style="${color === '#ffffff' ? '' : 'fill:#ffffff;'}"/>
+                </svg>
+            `;
+        }
+
+        function getVerifiedFooterHtml(userNum) {
+            if (userNum === 10001) {
+                return `
+                    <div class="verified-footer">
+                        ${getVerifiedBadgeSvg('#707579', 20)}
+                        <div>Этот аккаунт подтверждён как официальный представителями Voicer.</div>
+                    </div>
+                `;
+            }
+            return '';
+        }
+
         const HEART_LOCKET_SVG = `
             <svg viewBox="0 0 100 100" width="54" height="54">
                 <path d="M35 22 L40 12 L50 18 L60 12 L65 22 Z" fill="#ffd700" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
@@ -264,7 +293,7 @@
                 <circle cx="50" cy="50" r="9" fill="#ff3b8d" stroke="#222" stroke-width="2"/>
                 <circle cx="47" cy="47" r="2.5" fill="#fff"/>
                 <circle cx="26" cy="48" r="4" fill="#a855f7" stroke="#222" stroke-width="2"/>
-                <circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#22c55e" stroke-width="2"/>
+                <circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#222" stroke-width="2"/>
                 <circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/>
             </svg>
         `;
@@ -500,11 +529,13 @@
         function openMyProfile() {
             tempAvatarData = myProfileData.avatar || '';
             document.getElementById('edit-avatar-preview').innerHTML = renderAvatarContent(myProfileData.avatar, myProfileData.username);
-            document.getElementById('edit-name-title').innerText = myProfileData.username;
+            const badge = myProfileData.user_num === 10001 ? getVerifiedBadgeSvg('#ffffff', 20) : '';
+            document.getElementById('edit-name-title').innerHTML = `${badge}<span>${myProfileData.username}</span>`;
             document.getElementById('edit-id-badge').innerText = 'Постоянный ID: ' + myProfileData.user_num;
             document.getElementById('edit-name-input').value = myProfileData.username;
             document.getElementById('edit-bio-input').value = myProfileData.bio || '';
             document.getElementById('my-nft-container').innerHTML = getNftHtml(myProfileData.nft);
+            document.getElementById('my-verified-container').innerHTML = getVerifiedFooterHtml(myProfileData.user_num);
             document.getElementById('my-profile-modal').style.display = 'flex';
         }
 
@@ -531,10 +562,12 @@
         function openUserProfile() {
             if (!selectedUser) return;
             document.getElementById('view-avatar').innerHTML = renderAvatarContent(selectedUser.avatar, selectedUser.username);
-            document.getElementById('view-name').innerText = selectedUser.username;
+            const badge = selectedUser.user_num === 10001 ? getVerifiedBadgeSvg('#ffffff', 20) : '';
+            document.getElementById('view-name').innerHTML = `${badge}<span>${selectedUser.username}</span>`;
             document.getElementById('view-id-badge').innerText = 'Постоянный ID: ' + (selectedUser.user_num || '—');
             document.getElementById('view-bio').innerText = selectedUser.bio || 'Пользователь пока не добавил описание.';
             document.getElementById('view-nft-container').innerHTML = getNftHtml(selectedUser.nft);
+            document.getElementById('view-verified-container').innerHTML = getVerifiedFooterHtml(selectedUser.user_num);
             document.getElementById('user-profile-modal').style.display = 'flex';
         }
         async function loadUsers() {
