@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Voicer</title>
     <script src="supabase.js"></script>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="https://unpkg.com"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body { background: #e6ebee; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
@@ -215,7 +215,7 @@
         </div>
     </div>
     <script>
-        const SUPABASE_URL = 'https://supabase.co';
+        const SUPABASE_URL = 'https://' + 'tgmwrtjykyfsiqyxxsgd' + '.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_gRT-TbSg2FyZvKsS0Dd_nw_egxG_L4R';
         let db = null;
 
@@ -326,7 +326,6 @@
 
             updateMyHeaderUI();
 
-            // Мгновенно записываем пользователя в базу без ожидания PeerJS
             const { error: writeErr } = await db.from('users').upsert({
                 id: myUid,
                 user_num: myProfileData.user_num,
