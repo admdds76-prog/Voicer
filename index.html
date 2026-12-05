@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Voicer</title>
     <script src="supabase.js"></script>
     <script src="https://unpkg.com"></script>
@@ -46,19 +46,19 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { background: var(--bg-body); color: var(--text-main); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; transition: background 0.2s, color 0.2s; }
+        body { background: var(--bg-body); color: var(--text-main); height: 100dvh; display: flex; justify-content: center; align-items: center; overflow: hidden; transition: background 0.2s, color 0.2s; }
         
         /* Холст падающего снега для Voicer Plus */
-        #snow-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 95; display: none; }
+        #snow-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; pointer-events: none; z-index: 95; display: none; }
 
         /* Экран входа, регистрации и ввода кода из письма */
-        #login-screen { background: var(--bg-main); padding: 36px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); text-align: center; width: 370px; z-index: 10; }
+        #login-screen { background: var(--bg-main); padding: 36px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); text-align: center; width: 370px; max-width: 92vw; z-index: 10; }
         #login-screen h2 { color: var(--accent); margin-bottom: 6px; font-size: 28px; }
         #login-screen p { color: var(--text-muted); font-size: 14px; margin-bottom: 18px; }
         .auth-tabs { display: flex; background: var(--bg-secondary); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
         .auth-tab { flex: 1; padding: 8px; border: none; background: transparent; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--text-muted); cursor: pointer; }
         .auth-tab.active { background: var(--bg-main); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
-        #login-screen input { width: 100%; padding: 12px 14px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 15px; margin-bottom: 12px; outline: none; }
+        #login-screen input { width: 100%; padding: 12px 14px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 16px; margin-bottom: 12px; outline: none; }
         #login-screen input:focus { border-color: var(--accent); }
         #otp-code-input { text-align: center; font-size: 22px !important; font-weight: 700; letter-spacing: 6px; font-family: monospace; }
         .otp-info-box { background: var(--plus-card-bg); border: 1px solid var(--plus-card-border); color: var(--text-main); padding: 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; margin-bottom: 14px; }
@@ -69,7 +69,7 @@
         #login-screen button.submit-btn:hover { background: var(--accent-hover); }
 
         /* Основной интерфейс Voicer */
-        #app { display: none; width: 100vw; height: 100vh; background: var(--bg-main); }
+        #app { display: none; width: 100vw; height: 100dvh; background: var(--bg-main); }
         
         /* Левая колонка (Поиск и мои диалоги) */
         .sidebar { width: 320px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; background: var(--bg-main); }
@@ -84,7 +84,7 @@
 
         /* Строка поиска по @username или Email */
         .search-bar-wrap { padding: 10px 12px; border-bottom: 1px solid var(--border-color); background: var(--bg-main); position: relative; }
-        .search-input { width: 100%; padding: 9px 32px 9px 14px; border-radius: 18px; border: 1px solid transparent; background: var(--bg-secondary); color: var(--text-main); font-size: 14px; outline: none; transition: 0.15s; }
+        .search-input { width: 100%; padding: 9px 32px 9px 14px; border-radius: 18px; border: 1px solid transparent; background: var(--bg-secondary); color: var(--text-main); font-size: 15px; outline: none; transition: 0.15s; }
         .search-input:focus { border-color: var(--accent); background: var(--bg-main); }
         .search-clear-btn { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; display: none; }
         .list-section-label { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; padding: 10px 15px 4px; letter-spacing: 0.4px; }
@@ -106,41 +106,9 @@
         .user-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-status { font-size: 13px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-item.active .user-status { color: #e0effc; }
-        /* Правая колонка (Чат) */
-        .chat-area { flex: 1; display: flex; flex-direction: column; background-color: var(--chat-bg); background-image: radial-gradient(var(--chat-dots) 1px, transparent 1px); background-size: 20px 20px; position: relative; }
-        .chat-header { height: 60px; background: var(--bg-main); border-bottom: 1px solid var(--border-color); padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
-        .chat-user-clickable { display: flex; align-items: center; cursor: pointer; padding: 4px 8px; border-radius: 10px; transition: 0.15s; }
-        .chat-user-clickable:hover { background: var(--bg-secondary); }
-        .chat-title { font-weight: 600; font-size: 16px; color: var(--text-main); display: flex; align-items: center; gap: 6px; }
-        .call-actions { display: flex; gap: 8px; align-items: center; }
-        .icon-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 17px; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
-        .icon-btn:hover { background: var(--bg-hover); }
-        .mute-chat-btn { background: var(--bg-secondary); border: none; padding: 0 12px; height: 36px; border-radius: 18px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 5px; transition: 0.2s; }
-        .mute-chat-btn:hover { background: var(--bg-hover); }
-        .mute-chat-btn.muted { background: #ffebee; color: #d32f2f; }
-
-        /* Сообщения и картинки в чате */
-        .messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-        .msg { max-width: 68%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; position: relative; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
-        .msg.in { align-self: flex-start; background: var(--msg-in); color: var(--text-main); border-bottom-left-radius: 4px; }
-        .msg.out { align-self: flex-end; background: var(--msg-out); color: var(--text-main); border-bottom-right-radius: 4px; }
-        .msg-photo { max-width: 100%; max-height: 300px; border-radius: 10px; display: block; cursor: pointer; margin-bottom: 2px; }
-        .msg-time { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 4px; }
-
-        /* Ввод сообщения и плашка Mute */
-        .input-area { background: var(--bg-main); padding: 10px 16px; display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--border-color); }
-        .attach-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 19px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; transition: 0.15s; }
-        .attach-btn:hover { background: var(--bg-hover); }
-        .input-area input[type="text"] { flex: 1; border: none; background: var(--bg-secondary); color: var(--text-main); padding: 12px 16px; border-radius: 20px; font-size: 15px; outline: none; }
-        .send-btn { background: var(--accent); color: white; border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
-        .send-btn:hover { background: var(--accent-hover); }
-        .muted-notice-bar { background: var(--bg-main); padding: 14px 20px; text-align: center; color: #e53935; font-size: 14px; font-weight: 600; border-top: 1px solid var(--border-color); }
-
-        .empty-state { flex: 1; display: flex; justify-content: center; align-items: center; color: white; font-weight: 500; }
-        .empty-badge { background: rgba(0,0,0,0.35); padding: 6px 16px; border-radius: 20px; font-size: 14px; }
         /* Модальные окна профиля и просмотра фото */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.55); z-index: 90; justify-content: center; align-items: center; }
-        .profile-card { background: var(--bg-main); color: var(--text-main); width: 375px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: popIn 0.15s ease-out; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.55); z-index: 90; justify-content: center; align-items: center; }
+        .profile-card { background: var(--bg-main); color: var(--text-main); width: 375px; max-width: 94vw; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: popIn 0.15s ease-out; }
         @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         .profile-top { background: var(--accent); color: white; padding: 22px 20px; text-align: center; position: relative; }
         .close-modal { position: absolute; top: 12px; right: 15px; background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; }
@@ -149,7 +117,7 @@
         .upload-photo-btn:hover { background: rgba(255,255,255,0.32); }
         .profile-title-row { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 19px; font-weight: 700; }
         .id-pill { display: inline-block; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; margin-top: 6px; }
-        .profile-body { padding: 20px; max-height: 68vh; overflow-y: auto; }
+        .profile-body { padding: 20px; max-height: 68dvh; overflow-y: auto; }
         .field-label { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
         .field-value { font-size: 15px; color: var(--text-main); margin-bottom: 16px; word-break: break-word; line-height: 1.45; }
         .collectible-subline { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
@@ -165,13 +133,12 @@
         .snow-toggle-btn { background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s; }
         .snow-toggle-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
         .snow-locked-tag { font-size: 11px; color: var(--text-muted); background: var(--bg-main); padding: 4px 9px; border-radius: 12px; border: 1px solid var(--border-color); }
-
-        .profile-input { width: 100%; padding: 10px 12px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none; }
+        .profile-input { width: 100%; padding: 10px 12px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 15px; margin-bottom: 14px; outline: none; }
         .profile-input:focus { border-color: var(--accent); }
         .username-input-wrap { display: flex; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding-left: 12px; }
         .username-input-wrap:focus-within { border-color: var(--accent); }
         .username-at { color: var(--accent); font-weight: 700; font-size: 15px; }
-        .username-input-wrap input { border: none; background: transparent; color: var(--text-main); padding: 10px 12px 10px 4px; font-size: 14px; width: 100%; outline: none; }
+        .username-input-wrap input { border: none; background: transparent; color: var(--text-main); padding: 10px 12px 10px 4px; font-size: 15px; width: 100%; outline: none; }
         .save-profile-btn { width: 100%; padding: 11px; background: var(--accent); color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
 
         /* Управление сессиями (устройствами) в моем профиле */
@@ -200,11 +167,11 @@
         .nft-tag { display: inline-block; background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 8px; font-size: 11px; margin-top: 5px; }
 
         /* Просмотр фото на весь экран */
-        #photo-viewer-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.88); z-index: 120; justify-content: center; align-items: center; cursor: zoom-out; }
-        #photo-viewer-img { max-width: 92vw; max-height: 90vh; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        #photo-viewer-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.88); z-index: 120; justify-content: center; align-items: center; cursor: zoom-out; }
+        #photo-viewer-img { max-width: 92vw; max-height: 90dvh; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
 
         /* Окно звонка */
-        #call-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 100; flex-direction: column; justify-content: center; align-items: center; color: white; }
+        #call-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100dvh; background: rgba(0,0,0,0.85); z-index: 100; flex-direction: column; justify-content: center; align-items: center; color: white; }
         .video-grid { display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; justify-content: center; }
         video { width: 320px; height: 240px; background: #1c1c1e; border-radius: 14px; object-fit: cover; border: 2px solid #3390ec; }
         .call-controls { display: flex; gap: 20px; }
@@ -217,7 +184,14 @@
             .chat-area { display: none; width: 100%; }
             #app.chat-open .sidebar { display: none; }
             #app.chat-open .chat-area { display: flex; }
-            .back-btn { display: inline-block !important; margin-right: 10px; background: none; border: none; font-size: 20px; color: var(--text-main); cursor: pointer; }
+            .back-btn { display: inline-block !important; margin-right: 6px; background: none; border: none; font-size: 20px; color: var(--text-main); cursor: pointer; }
+            .chat-header { padding: 0 10px; }
+            .mute-chat-btn { padding: 0 9px; font-size: 12px; height: 32px; }
+            .icon-btn { width: 34px; height: 34px; font-size: 15px; }
+            .call-actions { gap: 5px; }
+            .input-area { padding: 8px 10px; gap: 6px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+            .input-area input[type="text"] { min-width: 0; padding: 10px 12px; font-size: 16px; }
+            .attach-btn, .send-btn { width: 38px; height: 38px; flex-shrink: 0; }
         }
         .back-btn { display: none; }
     </style>
@@ -307,7 +281,7 @@
                 <div class="input-area" id="chat-input-area">
                     <input type="file" id="chat-photo-input" accept="image/*" style="display: none;" onchange="sendPhotoMessage(event)">
                     <button class="attach-btn" title="Отправить картинку из файлов" onclick="document.getElementById('chat-photo-input').click()">📎</button>
-                    <input type="text" id="msg-input" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
+                    <input type="text" id="msg-input" enterkeyhint="send" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); sendMessage(); }">
                     <button class="send-btn" onclick="sendMessage()">➤</button>
                 </div>
             </div>
