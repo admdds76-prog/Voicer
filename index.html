@@ -143,14 +143,16 @@
         .id-pill { display: inline-block; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; margin-top: 6px; }
         .profile-body { padding: 20px; max-height: 68vh; overflow-y: auto; }
         .field-label { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
-        .field-value { font-size: 15px; color: var(--text-main); margin-bottom: 16px; word-break: break-word; }
+        .field-value { font-size: 15px; color: var(--text-main); margin-bottom: 16px; word-break: break-word; line-height: 1.45; }
+        .collectible-subline { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+        .collectible-tag-link { color: var(--accent); font-weight: 600; }
         .anon-mail-pill { display: inline-flex; align-items: center; gap: 6px; background: #18181b; color: #ffffff; padding: 5px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; font-family: monospace; border: 1px solid rgba(255,255,255,0.15); }
         .plus-status-card { background: var(--plus-card-bg); border: 1px solid var(--plus-card-border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
         .plus-status-title { font-weight: 700; font-size: 14px; color: var(--plus-card-text); display: flex; align-items: center; gap: 6px; }
         .plus-status-sub { font-size: 12px; color: var(--text-muted); }
         .profile-input { width: 100%; padding: 10px 12px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none; }
         .profile-input:focus { border-color: var(--accent); }
-        .username-input-wrap { display: flex; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: 14px; padding-left: 12px; }
+        .username-input-wrap { display: flex; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding-left: 12px; }
         .username-input-wrap:focus-within { border-color: var(--accent); }
         .username-at { color: var(--accent); font-weight: 700; font-size: 15px; }
         .username-input-wrap input { border: none; background: transparent; color: var(--text-main); padding: 10px 12px 10px 4px; font-size: 14px; width: 100%; outline: none; }
@@ -298,10 +300,13 @@
                 <div class="field-label">Почта (Email)</div>
                 <div class="field-value" id="edit-email-value"></div>
 
-                <div class="field-label">Юзернейм (для поиска вас другими)</div>
-                <div class="username-input-wrap">
-                    <span class="username-at">@</span>
-                    <input type="text" id="edit-username-tag-input" maxlength="20" placeholder="например: alex_v">
+                <div class="field-label">Юзернейм (основной)</div>
+                <div style="margin-bottom: 14px;">
+                    <div class="username-input-wrap">
+                        <span class="username-at">@</span>
+                        <input type="text" id="edit-username-tag-input" maxlength="20" placeholder="например: alex_v">
+                    </div>
+                    <div id="my-collectible-tags-line"></div>
                 </div>
 
                 <div class="field-label">Имя (можно менять в любое время)</div>
@@ -394,7 +399,7 @@
         let myUid = '';
         let mySessionId = localStorage.getItem('voicer_session_id') || '';
         let isKickedOut = false;
-        let myProfileData = { id: '', user_num: 0, username: '', username_tag: '', email: '', bio: '', avatar: '', nft: '', is_plus: false, muted_users: [], sessions: [] };
+        let myProfileData = { id: '', user_num: 0, username: '', username_tag: '', collectible_tags: '', email: '', bio: '', avatar: '', nft: '', is_plus: false, muted_users: [], sessions: [] };
         let tempAvatarData = '';
         let selectedUser = null;
         let activeDialogPartnerIds = new Set();
@@ -402,6 +407,19 @@
         let peer = null;
         let currentCall = null;
         let localStream = null;
+
+        function parseCollectibleTags(raw) {
+            if (!raw) return [];
+            return raw.split(',').map(s => s.trim().replace(/^@+/, '')).filter(Boolean);
+        }
+
+        // Отрисовка строчки «а также: @snake, @founder» на новой строке под основным @username
+        function formatCollectibleSubline(raw) {
+            const tags = parseCollectibleTags(raw);
+            if (tags.length === 0) return '';
+            const formatted = tags.map(t => `<span class="collectible-tag-link">@${t}</span>`).join(', ');
+            return `<div class="collectible-subline">а также: ${formatted}</div>`;
+        }
 
         function detectDeviceLabel() {
             const ua = navigator.userAgent;
@@ -645,7 +663,6 @@
             location.reload();
         }
 
-        // Загрузка списка ID людей, с которыми уже есть переписка
         async function refreshActiveDialogs() {
             const { data } = await db.from('messages')
                 .select('sender, receiver')
@@ -858,6 +875,7 @@
             document.getElementById('my-plus-banner').innerHTML = getPlusBannerHtml(myProfileData.is_plus);
             document.getElementById('edit-email-value').innerHTML = formatEmailDisplay(myProfileData.email, myProfileData.user_num);
             document.getElementById('edit-username-tag-input').value = myProfileData.username_tag || '';
+            document.getElementById('my-collectible-tags-line').innerHTML = formatCollectibleSubline(myProfileData.collectible_tags);
             document.getElementById('edit-name-input').value = myProfileData.username;
             document.getElementById('edit-bio-input').value = myProfileData.bio || '';
             document.getElementById('my-nft-container').innerHTML = getNftHtml(myProfileData.nft);
@@ -873,6 +891,17 @@
             const rawTag = document.getElementById('edit-username-tag-input').value.trim().replace(/^@+/, '').toLowerCase();
             if (rawTag && !/^[a-z0-9_]{3,20}$/.test(rawTag)) {
                 return alert('Юзернейм может содержать только латинские буквы, цифры и _ (от 3 до 20 символов)!');
+            }
+
+            // Проверяем, не занят ли этот ник как коллекционный у кого-либо
+            if (rawTag) {
+                const { data: allUsers } = await db.from('users').select('id, collectible_tags');
+                const takenAsCollectible = (allUsers || []).some(u =>
+                    parseCollectibleTags(u.collectible_tags).map(t => t.toLowerCase()).includes(rawTag)
+                );
+                if (takenAsCollectible) {
+                    return alert('Этот юзернейм является коллекционным и уже закреплен за владельцем!');
+                }
             }
 
             const newBio = document.getElementById('edit-bio-input').value.trim();
@@ -907,7 +936,11 @@
             document.getElementById('view-name').innerHTML = `${verBadge}<span>${selectedUser.username}</span>${plusBadge}`;
             document.getElementById('view-id-badge').innerText = 'Постоянный ID: ' + (selectedUser.user_num || '—');
             document.getElementById('view-plus-banner').innerHTML = getPlusBannerHtml(selectedUser.is_plus);
-            document.getElementById('view-username-tag').innerText = selectedUser.username_tag ? '@' + selectedUser.username_tag : 'Не задан';
+
+            const mainTagHtml = selectedUser.username_tag ? `@${selectedUser.username_tag}` : 'Не задан';
+            const subTagHtml = formatCollectibleSubline(selectedUser.collectible_tags);
+            document.getElementById('view-username-tag').innerHTML = `<div>${mainTagHtml}</div>${subTagHtml}`;
+
             document.getElementById('view-email').innerHTML = formatEmailDisplay(selectedUser.email, selectedUser.user_num);
             document.getElementById('view-bio').innerText = selectedUser.bio || 'Пользователь пока не добавил описание.';
             document.getElementById('view-nft-container').innerHTML = getNftHtml(selectedUser.nft);
@@ -969,7 +1002,7 @@
             if (error) alert('Ошибка сохранения Mute: ' + error.message);
         }
 
-        function createUserRowElement(u, myMuted, isSearchResult) {
+        function createUserRowElement(u, myMuted, matchedTagText) {
             const div = document.createElement('div');
             div.className = 'user-item' + (selectedUser && selectedUser.id === u.id ? ' active' : '');
             div.onclick = () => selectChat(u);
@@ -977,8 +1010,8 @@
             const plusHtml = getPlusBadgeHtml(u.is_plus, false);
             const isMuted = myMuted.includes(u.id);
             const muteMark = isMuted ? ' 🔇' : '';
-            const tagSub = u.username_tag ? `@${u.username_tag}` : `ID: ${u.user_num || '—'}`;
-            const subtext = isMuted ? 'В режиме Mute (не может писать)' : (isSearchResult ? tagSub : (u.bio || tagSub));
+            const tagSub = matchedTagText || (u.username_tag ? `@${u.username_tag}` : `ID: ${u.user_num || '—'}`);
+            const subtext = isMuted ? 'В режиме Mute (не может писать)' : (matchedTagText ? tagSub : (u.bio || tagSub));
             div.innerHTML = `
                 <div class="avatar">${avaHtml}</div>
                 <div class="user-info">
@@ -1001,7 +1034,6 @@
             const myMuted = Array.isArray(myProfileData.muted_users) ? myProfileData.muted_users : [];
             const others = data.filter(u => u.id !== myUid);
 
-            // Обновляем данные текущего открытого собеседника, если он изменил профиль
             if (selectedUser) {
                 const updatedPeer = others.find(u => u.id === selectedUser.id);
                 if (updatedPeer) {
@@ -1012,14 +1044,22 @@
                 }
             }
 
-            // Режим поиска по точному @username или Email
+            // Поиск по основному @username, любому коллекционному @username или Email
             if (searchQuery) {
                 const cleanQ = searchQuery.toLowerCase().replace(/^@+/, '');
-                const found = others.filter(u => {
-                    const matchTag = u.username_tag && u.username_tag.toLowerCase() === cleanQ;
+                const found = [];
+
+                others.forEach(u => {
+                    const matchMain = u.username_tag && u.username_tag.toLowerCase() === cleanQ;
+                    const cTags = parseCollectibleTags(u.collectible_tags);
+                    const matchedCol = cTags.find(t => t.toLowerCase() === cleanQ);
                     const isRealEmail = u.user_num !== 10001 && u.email && u.email !== '🏴‍☠️ Anonymous mail';
                     const matchEmail = isRealEmail && u.email.toLowerCase() === cleanQ;
-                    return matchTag || matchEmail;
+
+                    if (matchMain || matchedCol || matchEmail) {
+                        const labelTag = matchedCol ? `@${matchedCol} (коллекционный)` : (u.username_tag ? `@${u.username_tag}` : u.email);
+                        found.push({ user: u, labelTag });
+                    }
                 });
 
                 const label = document.createElement('div');
@@ -1030,12 +1070,11 @@
                 if (found.length === 0) {
                     list.innerHTML += `<div class="sidebar-empty-hint">Пользователь не найден.<br>Введите точный <b>@username</b> или <b>Email</b>.</div>`;
                 } else {
-                    found.forEach(u => list.appendChild(createUserRowElement(u, myMuted, true)));
+                    found.forEach(item => list.appendChild(createUserRowElement(item.user, myMuted, item.labelTag)));
                 }
                 return;
             }
 
-            // Обычный режим: показываем только активные диалоги (и текущий открытый чат)
             const myChats = others.filter(u => activeDialogPartnerIds.has(u.id) || (selectedUser && selectedUser.id === u.id));
 
             if (myChats.length === 0) {
@@ -1043,7 +1082,7 @@
                 return;
             }
 
-            myChats.forEach(u => list.appendChild(createUserRowElement(u, myMuted, false)));
+            myChats.forEach(u => list.appendChild(createUserRowElement(u, myMuted, null)));
         }
 
         async function selectChat(user) {
