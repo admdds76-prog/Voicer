@@ -48,6 +48,9 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body { background: var(--bg-body); color: var(--text-main); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; transition: background 0.2s, color 0.2s; }
         
+        /* Холст падающего снега для Voicer Plus */
+        #snow-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 95; display: none; }
+
         /* Экран входа и регистрации */
         #login-screen { background: var(--bg-main); padding: 36px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); text-align: center; width: 370px; z-index: 10; }
         #login-screen h2 { color: var(--accent); margin-bottom: 6px; font-size: 28px; }
@@ -147,9 +150,17 @@
         .collectible-subline { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
         .collectible-tag-link { color: var(--accent); font-weight: 600; }
         .anon-mail-pill { display: inline-flex; align-items: center; gap: 6px; background: #18181b; color: #ffffff; padding: 5px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; font-family: monospace; border: 1px solid rgba(255,255,255,0.15); }
-        .plus-status-card { background: var(--plus-card-bg); border: 1px solid var(--plus-card-border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+
+        /* Карточка Voicer Plus и тумблер снега */
+        .plus-status-card { background: var(--plus-card-bg); border: 1px solid var(--plus-card-border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+        .plus-card-top { display: flex; align-items: center; justify-content: space-between; }
         .plus-status-title { font-weight: 700; font-size: 14px; color: var(--plus-card-text); display: flex; align-items: center; gap: 6px; }
-        .plus-status-sub { font-size: 12px; color: var(--text-muted); }
+        .plus-status-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+        .plus-feature-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--plus-card-border); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--text-main); }
+        .snow-toggle-btn { background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s; }
+        .snow-toggle-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+        .snow-locked-tag { font-size: 11px; color: var(--text-muted); background: var(--bg-main); padding: 4px 9px; border-radius: 12px; border: 1px solid var(--border-color); }
+
         .profile-input { width: 100%; padding: 10px 12px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none; }
         .profile-input:focus { border-color: var(--accent); }
         .username-input-wrap { display: flex; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding-left: 12px; }
@@ -207,6 +218,7 @@
     </style>
 </head>
 <body>
+    <canvas id="snow-canvas"></canvas>
     <div id="login-screen">
         <h2>Voicer</h2>
         <p>Защищенный мессенджер и звонки</p>
@@ -395,6 +407,79 @@
             document.getElementById('theme-toggle-btn').innerText = isDark ? '☀️' : '🌙';
         }
 
+        // Движок падающего снега (эксклюзивно для Voicer Plus)
+        let snowAnimId = null;
+        let snowflakes = [];
+
+        function updateSnowEffect() {
+            const canvas = document.getElementById('snow-canvas');
+            if (!canvas) return;
+            const wantsSnow = localStorage.getItem('voicer_plus_snow') === '1';
+            const canUseSnow = Boolean(myProfileData && myProfileData.is_plus && wantsSnow);
+
+            if (!canUseSnow) {
+                canvas.style.display = 'none';
+                if (snowAnimId) {
+                    cancelAnimationFrame(snowAnimId);
+                    snowAnimId = null;
+                }
+                return;
+            }
+
+            canvas.style.display = 'block';
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            if (snowflakes.length === 0) {
+                for (let i = 0; i < 65; i++) {
+                    snowflakes.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        r: Math.random() * 3 + 1.5,
+                        speedY: Math.random() * 1.1 + 0.5,
+                        drift: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+
+            if (!snowAnimId) {
+                function drawSnow() {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    const isDark = document.body.classList.contains('dark-theme');
+                    ctx.fillStyle = isDark ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.92)';
+                    ctx.shadowColor = 'rgba(51, 144, 236, 0.35)';
+                    ctx.shadowBlur = 4;
+
+                    snowflakes.forEach(f => {
+                        f.y += f.speedY;
+                        f.drift += 0.02;
+                        f.x += Math.sin(f.drift) * 0.45;
+                        if (f.y > canvas.height) {
+                            f.y = -6;
+                            f.x = Math.random() * canvas.width;
+                        }
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                    snowAnimId = requestAnimationFrame(drawSnow);
+                }
+                drawSnow();
+            }
+        }
+
+        function togglePlusSnow() {
+            if (!myProfileData || !myProfileData.is_plus) {
+                return alert('Падающий снег доступен только с подпиской Voicer Plus!');
+            }
+            const nextState = localStorage.getItem('voicer_plus_snow') !== '1';
+            localStorage.setItem('voicer_plus_snow', nextState ? '1' : '0');
+            updateSnowEffect();
+            document.getElementById('my-plus-banner').innerHTML = getMyPlusBannerHtml();
+        }
         let authMode = 'login';
         let myUid = '';
         let mySessionId = localStorage.getItem('voicer_session_id') || '';
@@ -413,7 +498,6 @@
             return raw.split(',').map(s => s.trim().replace(/^@+/, '')).filter(Boolean);
         }
 
-        // Отрисовка строчки «а также: @snake, @founder» на новой строке под основным @username
         function formatCollectibleSubline(raw) {
             const tags = parseCollectibleTags(raw);
             if (tags.length === 0) return '';
@@ -454,18 +538,66 @@
             `;
         }
 
-        function getPlusBannerHtml(isPlus) {
+        function getMyPlusBannerHtml() {
+            const isPlus = Boolean(myProfileData && myProfileData.is_plus);
+            const snowOn = localStorage.getItem('voicer_plus_snow') === '1';
+
+            if (isPlus) {
+                return `
+                    <div class="plus-status-card">
+                        <div class="plus-card-top">
+                            <div>
+                                <div class="plus-status-title">
+                                    ${getPlusBadgeHtml(true, false)}
+                                    <span>Voicer Plus</span>
+                                </div>
+                                <div class="plus-status-sub">Активная подписка</div>
+                            </div>
+                            <span style="font-size:12px;font-weight:700;color:var(--accent);">ACTIVE</span>
+                        </div>
+                        <div class="plus-feature-row">
+                            <span>❄️ Падающий снег на экране</span>
+                            <button class="snow-toggle-btn ${snowOn ? 'active' : ''}" onclick="togglePlusSnow()">
+                                ${snowOn ? 'Включен' : 'Выключен'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="plus-status-card">
+                    <div class="plus-card-top">
+                        <div>
+                            <div class="plus-status-title">
+                                ${getPlusBadgeHtml(true, false)}
+                                <span>Voicer Plus</span>
+                            </div>
+                            <div class="plus-status-sub">Эксклюзивные эффекты профиля</div>
+                        </div>
+                    </div>
+                    <div class="plus-feature-row">
+                        <span>❄️ Падающий снег на экране</span>
+                        <span class="snow-locked-tag">🔒 Только в Plus</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getPeerPlusBannerHtml(isPlus) {
             if (!isPlus) return '';
             return `
                 <div class="plus-status-card">
-                    <div>
-                        <div class="plus-status-title">
-                            ${getPlusBadgeHtml(true, false)}
-                            <span>Voicer Plus</span>
+                    <div class="plus-card-top">
+                        <div>
+                            <div class="plus-status-title">
+                                ${getPlusBadgeHtml(true, false)}
+                                <span>Voicer Plus</span>
+                            </div>
+                            <div class="plus-status-sub">Активная подписка</div>
                         </div>
-                        <div class="plus-status-sub">Активная подписка</div>
+                        <span style="font-size:12px;font-weight:700;color:var(--accent);">ACTIVE</span>
                     </div>
-                    <span style="font-size:12px;font-weight:700;color:var(--accent);">ACTIVE</span>
                 </div>
             `;
         }
@@ -727,6 +859,7 @@
             document.getElementById('app').style.display = 'flex';
 
             updateMyHeaderUI();
+            updateSnowEffect();
             await refreshActiveDialogs();
             loadUsers();
 
@@ -761,8 +894,10 @@
                             return forceKickLocalSession();
                         }
                         updateMyHeaderUI();
+                        updateSnowEffect();
                         updateChatMuteState();
                         if (document.getElementById('my-profile-modal').style.display === 'flex') {
+                            document.getElementById('my-plus-banner').innerHTML = getMyPlusBannerHtml();
                             renderMySessionsList();
                         }
                     }
@@ -872,7 +1007,7 @@
             const plusBadge = getPlusBadgeHtml(myProfileData.is_plus, true);
             document.getElementById('edit-name-title').innerHTML = `${verBadge}<span>${myProfileData.username}</span>${plusBadge}`;
             document.getElementById('edit-id-badge').innerText = 'Постоянный ID: ' + myProfileData.user_num;
-            document.getElementById('my-plus-banner').innerHTML = getPlusBannerHtml(myProfileData.is_plus);
+            document.getElementById('my-plus-banner').innerHTML = getMyPlusBannerHtml();
             document.getElementById('edit-email-value').innerHTML = formatEmailDisplay(myProfileData.email, myProfileData.user_num);
             document.getElementById('edit-username-tag-input').value = myProfileData.username_tag || '';
             document.getElementById('my-collectible-tags-line').innerHTML = formatCollectibleSubline(myProfileData.collectible_tags);
@@ -893,7 +1028,6 @@
                 return alert('Юзернейм может содержать только латинские буквы, цифры и _ (от 3 до 20 символов)!');
             }
 
-            // Проверяем, не занят ли этот ник как коллекционный у кого-либо
             if (rawTag) {
                 const { data: allUsers } = await db.from('users').select('id, collectible_tags');
                 const takenAsCollectible = (allUsers || []).some(u =>
@@ -935,7 +1069,7 @@
             const plusBadge = getPlusBadgeHtml(selectedUser.is_plus, true);
             document.getElementById('view-name').innerHTML = `${verBadge}<span>${selectedUser.username}</span>${plusBadge}`;
             document.getElementById('view-id-badge').innerText = 'Постоянный ID: ' + (selectedUser.user_num || '—');
-            document.getElementById('view-plus-banner').innerHTML = getPlusBannerHtml(selectedUser.is_plus);
+            document.getElementById('view-plus-banner').innerHTML = getPeerPlusBannerHtml(selectedUser.is_plus);
 
             const mainTagHtml = selectedUser.username_tag ? `@${selectedUser.username_tag}` : 'Не задан';
             const subTagHtml = formatCollectibleSubline(selectedUser.collectible_tags);
@@ -1044,7 +1178,6 @@
                 }
             }
 
-            // Поиск по основному @username, любому коллекционному @username или Email
             if (searchQuery) {
                 const cleanQ = searchQuery.toLowerCase().replace(/^@+/, '');
                 const found = [];
