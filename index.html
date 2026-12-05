@@ -124,7 +124,7 @@
         .empty-badge { background: rgba(0,0,0,0.35); padding: 6px 16px; border-radius: 20px; font-size: 14px; }
         /* Модальные окна профиля и просмотра фото */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.55); z-index: 90; justify-content: center; align-items: center; }
-        .profile-card { background: var(--bg-main); color: var(--text-main); width: 365px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: popIn 0.15s ease-out; }
+        .profile-card { background: var(--bg-main); color: var(--text-main); width: 375px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: popIn 0.15s ease-out; }
         @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         .profile-top { background: var(--accent); color: white; padding: 22px 20px; text-align: center; position: relative; }
         .close-modal { position: absolute; top: 12px; right: 15px; background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; }
@@ -133,7 +133,7 @@
         .upload-photo-btn:hover { background: rgba(255,255,255,0.32); }
         .profile-title-row { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 19px; font-weight: 700; }
         .id-pill { display: inline-block; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; margin-top: 6px; }
-        .profile-body { padding: 20px; max-height: 66vh; overflow-y: auto; }
+        .profile-body { padding: 20px; max-height: 68vh; overflow-y: auto; }
         .field-label { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
         .field-value { font-size: 15px; color: var(--text-main); margin-bottom: 16px; word-break: break-word; }
         .anon-mail-pill { display: inline-flex; align-items: center; gap: 6px; background: #18181b; color: #ffffff; padding: 5px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; font-family: monospace; border: 1px solid rgba(255,255,255,0.15); }
@@ -143,7 +143,19 @@
         .profile-input { width: 100%; padding: 10px 12px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none; }
         .profile-input:focus { border-color: var(--accent); }
         .save-profile-btn { width: 100%; padding: 11px; background: var(--accent); color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
-        .logout-link { display: block; text-align: center; margin-top: 12px; color: #e53935; font-size: 13px; cursor: pointer; background: none; border: none; width: 100%; }
+
+        /* Управление сессиями (устройствами) в моем профиле */
+        .sessions-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color); }
+        .session-item { display: flex; align-items: center; justify-content: space-between; background: var(--bg-secondary); padding: 10px 12px; border-radius: 10px; margin-top: 8px; gap: 8px; }
+        .session-device { font-size: 13px; font-weight: 600; color: var(--text-main); }
+        .session-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+        .session-current-tag { font-size: 11px; font-weight: 700; color: #2e7d32; background: #e8f5e9; padding: 3px 8px; border-radius: 8px; flex-shrink: 0; }
+        .kill-session-btn { background: #ffebee; color: #d32f2f; border: none; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+        .kill-session-btn:hover { background: #ffcdd2; }
+        .kill-all-btn { width: 100%; margin-top: 10px; padding: 8px; background: transparent; border: 1px solid #ef5350; color: #e53935; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .kill-all-btn:hover { background: rgba(229, 57, 53, 0.08); }
+
+        .logout-link { display: block; text-align: center; margin-top: 14px; color: #e53935; font-size: 13px; cursor: pointer; background: none; border: none; width: 100%; }
 
         /* Официальная плашка подтверждения внизу профиля */
         .verified-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; align-items: flex-start; gap: 10px; color: var(--text-muted); font-size: 13px; line-height: 1.4; text-align: left; }
@@ -250,7 +262,7 @@
         </div>
     </div>
 
-    <!-- Окно редактирования МОЕГО профиля -->
+    <!-- Окно редактирования МОЕГО профиля (с управлением сессиями) -->
     <div class="modal-overlay" id="my-profile-modal" onclick="if(event.target===this) this.style.display='none'">
         <div class="profile-card">
             <div class="profile-top">
@@ -277,6 +289,13 @@
                 <input type="text" class="profile-input" id="edit-bio-input" maxlength="100" placeholder="Напишите пару слов о себе...">
 
                 <button class="save-profile-btn" onclick="saveMyProfile()">Сохранить изменения</button>
+
+                <!-- Раздел управления сессиями (виден только владельцу аккаунта) -->
+                <div class="sessions-box">
+                    <div class="field-label">Активные сессии (Ваши устройства)</div>
+                    <div id="my-sessions-list"></div>
+                </div>
+
                 <button class="logout-link" onclick="logout()">Выйти из аккаунта</button>
                 <div id="my-verified-container"></div>
             </div>
@@ -349,12 +368,36 @@
 
         let authMode = 'login';
         let myUid = '';
-        let myProfileData = { id: '', user_num: 0, username: '', email: '', bio: '', avatar: '', nft: '', is_plus: false, muted_users: [] };
+        let mySessionId = localStorage.getItem('voicer_session_id') || '';
+        let isKickedOut = false;
+        let myProfileData = { id: '', user_num: 0, username: '', email: '', bio: '', avatar: '', nft: '', is_plus: false, muted_users: [], sessions: [] };
         let tempAvatarData = '';
         let selectedUser = null;
         let peer = null;
         let currentCall = null;
         let localStream = null;
+
+        // Определение названия устройства и браузера для списка сессий
+        function detectDeviceLabel() {
+            const ua = navigator.userAgent;
+            let os = 'Устройство';
+            if (/Windows/i.test(ua)) os = 'Windows PC';
+            else if (/iPhone/i.test(ua)) os = 'iPhone';
+            else if (/iPad/i.test(ua)) os = 'iPad';
+            else if (/Android/i.test(ua)) os = 'Android';
+            else if (/Mac/i.test(ua)) os = 'Mac';
+            else if (/Linux/i.test(ua)) os = 'Linux';
+
+            let browser = 'Браузер';
+            if (/Edg\//i.test(ua)) browser = 'Edge';
+            else if (/YaBrowser/i.test(ua)) browser = 'Яндекс Браузер';
+            else if (/OPR\//i.test(ua) || /Opera/i.test(ua)) browser = 'Opera';
+            else if (/Firefox/i.test(ua)) browser = 'Firefox';
+            else if (/Chrome/i.test(ua)) browser = 'Chrome';
+            else if (/Safari/i.test(ua)) browser = 'Safari';
+
+            return `${os} • ${browser}`;
+        }
 
         function getPlusBadgeHtml(isPlus, onBlueBg) {
             if (!isPlus) return '';
@@ -411,7 +454,6 @@
             }
             return emailVal || 'Не указана';
         }
-
         const HEART_LOCKET_SVG = `
             <svg viewBox="0 0 100 100" width="54" height="54">
                 <path d="M35 22 L40 12 L50 18 L60 12 L65 22 Z" fill="#ffd700" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
@@ -496,6 +538,7 @@
             }
             return html;
         }
+
         function switchAuthMode(mode) {
             authMode = mode;
             document.getElementById('tab-login').classList.toggle('active', mode === 'login');
@@ -509,10 +552,9 @@
             if (!db) return;
             const { data } = await db.auth.getSession();
             if (data && data.session) {
-                startApp(data.session.user);
+                startApp(data.session.user, null, false);
             }
         });
-
         async function handleAuth() {
             if (!db) return alert('Ошибка подключения к базе.');
             const email = document.getElementById('email-input').value.trim();
@@ -542,7 +584,7 @@
 
                 if (error) return alert('Ошибка регистрации: ' + error.message);
                 if (data && data.user) {
-                    startApp(data.user, regName);
+                    startApp(data.user, regName, true);
                 }
             } else {
                 const { data, error } = await db.auth.signInWithPassword({
@@ -554,20 +596,36 @@
 
                 if (error) return alert('Ошибка входа: ' + error.message);
                 if (data && data.user) {
-                    startApp(data.user);
+                    startApp(data.user, null, true);
                 }
             }
         }
 
+        async function forceKickLocalSession() {
+            if (isKickedOut) return;
+            isKickedOut = true;
+            localStorage.removeItem('voicer_session_id');
+            if (db) await db.auth.signOut();
+            alert('Эта сессия была завершена с другого устройства.');
+            location.reload();
+        }
+
         async function logout() {
+            if (db && myUid && mySessionId) {
+                const updated = (myProfileData.sessions || []).filter(s => s.id !== mySessionId);
+                await db.from('users').update({ sessions: updated }).eq('id', myUid);
+            }
+            localStorage.removeItem('voicer_session_id');
             if (db) await db.auth.signOut();
             location.reload();
         }
 
-        async function startApp(authUser, initialName) {
+        async function startApp(authUser, initialName, isFreshLogin) {
             myUid = authUser.id;
-            document.getElementById('login-screen').style.display = 'none';
-            document.getElementById('app').style.display = 'flex';
+            if (isFreshLogin || !mySessionId) {
+                mySessionId = 'sess_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+                localStorage.setItem('voicer_session_id', mySessionId);
+            }
 
             const { data: existingMe } = await db.from('users').select('*').eq('id', myUid).maybeSingle();
 
@@ -576,6 +634,7 @@
                 const maxNum = (allUsers || []).reduce((max, u) => Math.max(max, u.user_num || 10000), 10000);
                 const newNum = maxNum + 1;
                 const chosenName = initialName || (authUser.user_metadata && authUser.user_metadata.display_name) || authUser.email.split('@')[0];
+                const firstSession = [{ id: mySessionId, device: detectDeviceLabel(), created_at: new Date().toISOString() }];
 
                 const { data: createdMe, error: insErr } = await db.from('users').insert({
                     id: myUid,
@@ -585,6 +644,7 @@
                     bio: '',
                     avatar: chosenName[0].toUpperCase(),
                     muted_users: [],
+                    sessions: firstSession,
                     online_at: new Date()
                 }).select().single();
 
@@ -593,7 +653,21 @@
             } else {
                 myProfileData = existingMe;
                 if (!Array.isArray(myProfileData.muted_users)) myProfileData.muted_users = [];
+                let currentSessions = Array.isArray(myProfileData.sessions) ? [...myProfileData.sessions] : [];
+
+                if (!isFreshLogin && currentSessions.length > 0 && !currentSessions.some(s => s.id === mySessionId)) {
+                    return forceKickLocalSession();
+                }
+
+                if (!currentSessions.some(s => s.id === mySessionId)) {
+                    currentSessions.push({ id: mySessionId, device: detectDeviceLabel(), created_at: new Date().toISOString() });
+                    myProfileData.sessions = currentSessions;
+                    await db.from('users').update({ sessions: currentSessions }).eq('id', myUid);
+                }
             }
+
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('app').style.display = 'flex';
 
             updateMyHeaderUI();
             loadUsers();
@@ -624,8 +698,15 @@
                     if (payload.new && payload.new.id === myUid) {
                         myProfileData = payload.new;
                         if (!Array.isArray(myProfileData.muted_users)) myProfileData.muted_users = [];
+                        const updatedSessions = Array.isArray(myProfileData.sessions) ? myProfileData.sessions : [];
+                        if (!updatedSessions.some(s => s.id === mySessionId)) {
+                            return forceKickLocalSession();
+                        }
                         updateMyHeaderUI();
                         updateChatMuteState();
+                        if (document.getElementById('my-profile-modal').style.display === 'flex') {
+                            renderMySessionsList();
+                        }
                     }
                     loadUsers();
                 })
@@ -670,6 +751,56 @@
             document.getElementById('my-name-display').innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${myProfileData.username}</span>${plusHtml}`;
         }
 
+        // Отрисовка списка активных сессий внутри Моего профиля
+        function renderMySessionsList() {
+            const container = document.getElementById('my-sessions-list');
+            if (!container) return;
+            const sessions = Array.isArray(myProfileData.sessions) ? myProfileData.sessions : [];
+            if (sessions.length === 0) {
+                container.innerHTML = `<div class="session-meta">Нет активных сессий</div>`;
+                return;
+            }
+
+            let html = '';
+            sessions.forEach(s => {
+                const isCurrent = s.id === mySessionId;
+                const dt = s.created_at ? new Date(s.created_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+                html += `
+                    <div class="session-item">
+                        <div>
+                            <div class="session-device">${s.device || 'Устройство'}</div>
+                            <div class="session-meta">Вход: ${dt}</div>
+                        </div>
+                        ${isCurrent
+                            ? `<span class="session-current-tag">Это устройство</span>`
+                            : `<button class="kill-session-btn" onclick="terminateSession('${s.id}')">Завершить</button>`
+                        }
+                    </div>
+                `;
+            });
+
+            if (sessions.length > 1) {
+                html += `<button class="kill-all-btn" onclick="terminateOtherSessions()">Завершить все остальные сессии</button>`;
+            }
+            container.innerHTML = html;
+        }
+
+        async function terminateSession(targetSessId) {
+            const sessions = Array.isArray(myProfileData.sessions) ? myProfileData.sessions : [];
+            const updated = sessions.filter(s => s.id !== targetSessId);
+            myProfileData.sessions = updated;
+            renderMySessionsList();
+            await db.from('users').update({ sessions: updated }).eq('id', myUid);
+        }
+
+        async function terminateOtherSessions() {
+            const sessions = Array.isArray(myProfileData.sessions) ? myProfileData.sessions : [];
+            const updated = sessions.filter(s => s.id === mySessionId);
+            myProfileData.sessions = updated;
+            renderMySessionsList();
+            await db.from('users').update({ sessions: updated }).eq('id', myUid);
+        }
+
         function openMyProfile() {
             tempAvatarData = myProfileData.avatar || '';
             document.getElementById('edit-avatar-preview').innerHTML = renderAvatarContent(myProfileData.avatar, myProfileData.username);
@@ -683,6 +814,7 @@
             document.getElementById('edit-bio-input').value = myProfileData.bio || '';
             document.getElementById('my-nft-container').innerHTML = getNftHtml(myProfileData.nft);
             document.getElementById('my-verified-container').innerHTML = getVerifiedFooterHtml(myProfileData.user_num);
+            renderMySessionsList();
             document.getElementById('my-profile-modal').style.display = 'flex';
         }
 
