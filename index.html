@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Voicer</title>
-        <script src="supabase.js"></script>
+    <script src="supabase.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
@@ -295,7 +295,10 @@
 
             if (!db) return alert('Ошибка подключения к базе.');
 
-            const { data: existingMe } = await db.from('users').select('*').eq('id', myUid).maybeSingle();
+            const { data: existingMe, error: readErr } = await db.from('users').select('*').eq('id', myUid).maybeSingle();
+            if (readErr) {
+                alert('Ошибка чтения из базы: ' + readErr.message);
+            }
             const { data: allUsers } = await db.from('users').select('user_num, nft');
 
             let assignedNum = (existingMe && existingMe.user_num) || myUserNum;
@@ -323,20 +326,25 @@
 
             updateMyHeaderUI();
 
+            // Мгновенно записываем пользователя в базу без ожидания PeerJS
+            const { error: writeErr } = await db.from('users').upsert({
+                id: myUid,
+                user_num: myProfileData.user_num,
+                username: myProfileData.username,
+                bio: myProfileData.bio,
+                avatar: myProfileData.avatar,
+                nft: myProfileData.nft,
+                online_at: new Date()
+            });
+            if (writeErr) {
+                alert('Ошибка записи в базу: ' + writeErr.message);
+            }
+            loadUsers();
+
             if (window.Peer) {
                 peer = new Peer();
                 peer.on('open', async (peerId) => {
-                    await db.from('users').upsert({
-                        id: myUid,
-                        user_num: myProfileData.user_num,
-                        username: myProfileData.username,
-                        peer_id: peerId,
-                        bio: myProfileData.bio,
-                        avatar: myProfileData.avatar,
-                        nft: myProfileData.nft,
-                        online_at: new Date()
-                    });
-                    loadUsers();
+                    await db.from('users').update({ peer_id: peerId }).eq('id', myUid);
                 });
 
                 peer.on('call', (call) => {
