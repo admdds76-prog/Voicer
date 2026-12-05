@@ -52,9 +52,12 @@
         .chat-user-clickable { display: flex; align-items: center; cursor: pointer; padding: 4px 8px; border-radius: 10px; transition: 0.15s; }
         .chat-user-clickable:hover { background: #f4f4f5; }
         .chat-title { font-weight: 600; font-size: 16px; color: #222; display: flex; align-items: center; gap: 5px; }
-        .call-actions { display: flex; gap: 10px; }
-        .icon-btn { background: #f4f4f5; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
+        .call-actions { display: flex; gap: 8px; align-items: center; }
+        .icon-btn { background: #f4f4f5; border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 17px; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
         .icon-btn:hover { background: #e4e4e7; }
+        .mute-chat-btn { background: #f4f4f5; border: none; padding: 0 12px; height: 36px; border-radius: 18px; cursor: pointer; font-size: 13px; font-weight: 600; color: #222; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
+        .mute-chat-btn:hover { background: #e4e4e7; }
+        .mute-chat-btn.muted { background: #ffebee; color: #d32f2f; }
 
         /* Сообщения */
         .messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
@@ -62,11 +65,12 @@
         .msg.in { align-self: flex-start; background: white; color: #222; border-bottom-left-radius: 4px; }
         .msg.out { align-self: flex-end; background: #eeffde; color: #222; border-bottom-right-radius: 4px; }
         .msg-time { font-size: 11px; color: #707579; text-align: right; margin-top: 4px; }
-        /* Ввод сообщения */
+        /* Ввод сообщения и плашка Mute */
         .input-area { background: white; padding: 12px 20px; display: flex; gap: 10px; align-items: center; }
         .input-area input { flex: 1; border: none; background: #f4f4f5; padding: 12px 16px; border-radius: 20px; font-size: 15px; outline: none; }
         .send-btn { background: #3390ec; color: white; border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; }
         .send-btn:hover { background: #2b7cd3; }
+        .muted-notice-bar { background: #ffffff; padding: 14px 20px; text-align: center; color: #e53935; font-size: 14px; font-weight: 600; border-top: 1px solid #dfe1e5; }
 
         .empty-state { flex: 1; display: flex; justify-content: center; align-items: center; color: white; font-weight: 500; }
         .empty-badge { background: rgba(0,0,0,0.3); padding: 6px 16px; border-radius: 20px; font-size: 14px; }
@@ -90,7 +94,7 @@
         .save-profile-btn { width: 100%; padding: 11px; background: #3390ec; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
         .logout-link { display: block; text-align: center; margin-top: 12px; color: #e53935; font-size: 13px; cursor: pointer; background: none; border: none; width: 100%; }
 
-        /* Официальная плашка подтверждения внизу профиля (как в Telegram) */
+        /* Официальная плашка подтверждения внизу профиля */
         .verified-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid #edf0f2; display: flex; align-items: flex-start; gap: 10px; color: #707579; font-size: 13px; line-height: 1.4; text-align: left; }
         .verified-footer svg { flex-shrink: 0; margin-top: 2px; }
 
@@ -166,6 +170,7 @@
                         </div>
                     </div>
                     <div class="call-actions">
+                        <button class="mute-chat-btn" id="chat-mute-btn" onclick="toggleMuteUser()" title="Запретить или разрешить писать вам">🔇 Mute</button>
                         <button class="icon-btn" title="Аудиозвонок" onclick="initiateCall(false)">📞</button>
                         <button class="icon-btn" title="Видеозвонок" onclick="initiateCall(true)">📹</button>
                     </div>
@@ -173,7 +178,11 @@
 
                 <div class="messages" id="messages-box"></div>
 
-                <div class="input-area">
+                <div class="muted-notice-bar" id="muted-by-peer-bar" style="display: none;">
+                    🔇 Этот пользователь запретил вам отправлять ему сообщения (Mute)
+                </div>
+
+                <div class="input-area" id="chat-input-area">
                     <input type="text" id="msg-input" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
                     <button class="send-btn" onclick="sendMessage()">➤</button>
                 </div>
@@ -252,14 +261,13 @@
 
         let authMode = 'login';
         let myUid = '';
-        let myProfileData = { id: '', user_num: 0, username: '', bio: '', avatar: '', nft: '' };
+        let myProfileData = { id: '', user_num: 0, username: '', bio: '', avatar: '', nft: '', muted_users: [] };
         let tempAvatarData = '';
         let selectedUser = null;
         let peer = null;
         let currentCall = null;
         let localStream = null;
 
-        // Волнистый значок верификации Voicer (в стиле Telegram, с символом голоса/волны внутри)
         function getVerifiedBadgeSvg(color, size) {
             return `
                 <svg viewBox="0 0 24 24" width="${size}" height="${size}" style="flex-shrink:0;">
@@ -451,6 +459,7 @@
                     username: chosenName,
                     bio: '',
                     avatar: chosenName[0].toUpperCase(),
+                    muted_users: [],
                     online_at: new Date()
                 }).select().single();
 
@@ -458,6 +467,7 @@
                 if (createdMe) myProfileData = createdMe;
             } else {
                 myProfileData = existingMe;
+                if (!Array.isArray(myProfileData.muted_users)) myProfileData.muted_users = [];
             }
 
             updateMyHeaderUI();
@@ -485,7 +495,14 @@
             }
 
             db.channel('public:all')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, () => loadUsers())
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, (payload) => {
+                    if (payload.new && payload.new.id === myUid) {
+                        myProfileData = payload.new;
+                        if (!Array.isArray(myProfileData.muted_users)) myProfileData.muted_users = [];
+                        updateChatMuteState();
+                    }
+                    loadUsers();
+                })
                 .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
                     const msg = payload.new;
                     if (selectedUser && ((msg.sender === myUid && msg.receiver === selectedUser.id) || (msg.sender === selectedUser.id && msg.receiver === myUid))) {
@@ -570,11 +587,54 @@
             document.getElementById('view-verified-container').innerHTML = getVerifiedFooterHtml(selectedUser.user_num);
             document.getElementById('user-profile-modal').style.display = 'flex';
         }
+        // Проверка и обновление статуса Mute / Unmute в текущем чате
+        function updateChatMuteState() {
+            if (!selectedUser) return;
+            const myMuted = Array.isArray(myProfileData.muted_users) ? myProfileData.muted_users : [];
+            const isMutedByMe = myMuted.includes(selectedUser.id);
+
+            const muteBtn = document.getElementById('chat-mute-btn');
+            if (isMutedByMe) {
+                muteBtn.classList.add('muted');
+                muteBtn.innerHTML = '🔊 Unmute';
+            } else {
+                muteBtn.classList.remove('muted');
+                muteBtn.innerHTML = '🔇 Mute';
+            }
+
+            const peerMuted = Array.isArray(selectedUser.muted_users) ? selectedUser.muted_users : [];
+            const amIMutedByPeer = peerMuted.includes(myUid);
+
+            document.getElementById('muted-by-peer-bar').style.display = amIMutedByPeer ? 'block' : 'none';
+            document.getElementById('chat-input-area').style.display = amIMutedByPeer ? 'none' : 'flex';
+        }
+
+        async function toggleMuteUser() {
+            if (!selectedUser) return;
+            let myMuted = Array.isArray(myProfileData.muted_users) ? [...myProfileData.muted_users] : [];
+            const idx = myMuted.indexOf(selectedUser.id);
+
+            if (idx === -1) {
+                myMuted.push(selectedUser.id);
+            } else {
+                myMuted.splice(idx, 1);
+            }
+
+            myProfileData.muted_users = myMuted;
+            updateChatMuteState();
+            loadUsers();
+
+            const { error } = await db.from('users').update({ muted_users: myMuted }).eq('id', myUid);
+            if (error) alert('Ошибка сохранения Mute: ' + error.message);
+        }
+
         async function loadUsers() {
             const { data } = await db.from('users').select('*');
             if (!data) return;
             const list = document.getElementById('users-list');
             list.innerHTML = '';
+
+            const myMuted = Array.isArray(myProfileData.muted_users) ? myProfileData.muted_users : [];
 
             data.forEach(u => {
                 if (u.id === myUid) return;
@@ -582,17 +642,20 @@
                     selectedUser = u;
                     document.getElementById('chat-avatar').innerHTML = renderAvatarContent(u.avatar, u.username);
                     document.getElementById('chat-username').innerText = u.username;
+                    updateChatMuteState();
                 }
                 const div = document.createElement('div');
                 div.className = 'user-item' + (selectedUser && selectedUser.id === u.id ? ' active' : '');
                 div.onclick = () => selectChat(u);
                 const avaHtml = renderAvatarContent(u.avatar, u.username);
-                const subtext = u.bio ? u.bio : `ID: ${u.user_num || '—'}`;
+                const isMuted = myMuted.includes(u.id);
+                const muteMark = isMuted ? ' 🔇' : '';
+                const subtext = isMuted ? 'В режиме Mute (не может писать)' : (u.bio ? u.bio : `ID: ${u.user_num || '—'}`);
                 div.innerHTML = `
                     <div class="avatar">${avaHtml}</div>
                     <div class="user-info">
                         <div class="user-name-row">
-                            <span class="user-name">${u.username}</span>
+                            <span class="user-name">${u.username}${muteMark}</span>
                         </div>
                         <div class="user-status">${subtext}</div>
                     </div>
@@ -608,6 +671,7 @@
             document.getElementById('active-chat').style.display = 'flex';
             document.getElementById('chat-username').innerText = user.username;
             document.getElementById('chat-avatar').innerHTML = renderAvatarContent(user.avatar, user.username);
+            updateChatMuteState();
             loadUsers();
 
             const box = document.getElementById('messages-box');
@@ -639,7 +703,10 @@
             const text = input.value.trim();
             if (!text || !selectedUser) return;
             input.value = '';
-            await db.from('messages').insert({ sender: myUid, receiver: selectedUser.id, text: text });
+            const { error } = await db.from('messages').insert({ sender: myUid, receiver: selectedUser.id, text: text });
+            if (error) {
+                alert('Не удалось отправить: собеседник ограничил вам отправку сообщений.');
+            }
         }
 
         async function initiateCall(withVideo) {
