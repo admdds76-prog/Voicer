@@ -10,14 +10,17 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body { background: #e6ebee; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
         
-        /* Экран входа */
-        #login-screen { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; width: 360px; z-index: 10; }
-        #login-screen h2 { color: #3390ec; margin-bottom: 10px; font-size: 28px; }
-        #login-screen p { color: #707579; font-size: 14px; margin-bottom: 20px; }
-        #login-screen input { width: 100%; padding: 12px 15px; border: 1px solid #dfe1e5; border-radius: 10px; font-size: 16px; margin-bottom: 15px; outline: none; }
+        /* Экран входа и регистрации */
+        #login-screen { background: white; padding: 36px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; width: 370px; z-index: 10; }
+        #login-screen h2 { color: #3390ec; margin-bottom: 6px; font-size: 28px; }
+        #login-screen p { color: #707579; font-size: 14px; margin-bottom: 18px; }
+        .auth-tabs { display: flex; background: #f4f4f5; border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+        .auth-tab { flex: 1; padding: 8px; border: none; background: transparent; border-radius: 8px; font-weight: 600; font-size: 14px; color: #707579; cursor: pointer; }
+        .auth-tab.active { background: white; color: #3390ec; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+        #login-screen input { width: 100%; padding: 12px 14px; border: 1px solid #dfe1e5; border-radius: 10px; font-size: 15px; margin-bottom: 12px; outline: none; }
         #login-screen input:focus { border-color: #3390ec; }
-        #login-screen button { width: 100%; padding: 12px; background: #3390ec; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; }
-        #login-screen button:hover { background: #2b7cd3; }
+        #login-screen button.submit-btn { width: 100%; padding: 12px; background: #3390ec; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+        #login-screen button.submit-btn:hover { background: #2b7cd3; }
 
         /* Основной интерфейс Voicer */
         #app { display: none; width: 100vw; height: 100vh; background: white; }
@@ -111,15 +114,24 @@
 <body>
     <div id="login-screen">
         <h2>Voicer</h2>
-        <p>Введи свое имя, чтобы получить постоянный ID и войти</p>
-        <input type="text" id="username-input" placeholder="Например: Алекс" onkeypress="if(event.key==='Enter') login()">
-        <button id="login-btn" onclick="login()">Продолжить</button>
+        <p>Защищенный мессенджер и звонки</p>
+        
+        <div class="auth-tabs">
+            <button class="auth-tab active" id="tab-login" onclick="switchAuthMode('login')">Вход</button>
+            <button class="auth-tab" id="tab-register" onclick="switchAuthMode('register')">Регистрация</button>
+        </div>
+
+        <input type="text" id="reg-name-input" placeholder="Ваше имя (например: Алекс)" style="display: none;">
+        <input type="email" id="email-input" placeholder="Email (почта)">
+        <input type="password" id="password-input" placeholder="Пароль (минимум 6 символов)" onkeypress="if(event.key==='Enter') handleAuth()">
+        
+        <button class="submit-btn" id="auth-submit-btn" onclick="handleAuth()">Войти</button>
     </div>
 
     <div id="app">
         <div class="sidebar">
             <div class="sidebar-header">
-                <div class="brand-title">Voicer</div>
+                <div class="brand-title">Voicer 🔒</div>
                 <button class="my-profile-btn" onclick="openMyProfile()">
                     <span id="my-avatar-mini">👤</span>
                     <span id="my-name-display">Профиль</span>
@@ -181,7 +193,7 @@
                 <input type="text" class="profile-input" id="edit-bio-input" maxlength="100" placeholder="Напишите пару слов о себе...">
 
                 <button class="save-profile-btn" onclick="saveMyProfile()">Сохранить изменения</button>
-                <button class="logout-link" onclick="logout()">Сбросить сессию на этом устройстве</button>
+                <button class="logout-link" onclick="logout()">Выйти из аккаунта</button>
             </div>
         </div>
     </div>
@@ -225,11 +237,9 @@
             }
         } catch (e) { console.error(e); }
 
-        let myUid = localStorage.getItem('voicer_uid') || '';
-        let myUserNum = parseInt(localStorage.getItem('voicer_user_num') || '0', 10);
-        let myName = localStorage.getItem('voicer_username') || '';
-        let myProfileData = { id: myUid, user_num: myUserNum, username: myName, bio: '', avatar: '', nft: '' };
-        
+        let authMode = 'login';
+        let myUid = '';
+        let myProfileData = { id: '', user_num: 0, username: '', bio: '', avatar: '', nft: '' };
         let selectedUser = null;
         let peer = null;
         let currentCall = null;
@@ -259,7 +269,7 @@
                         <div class="nft-art">${HEART_LOCKET_SVG}</div>
                         <div>
                             <div class="nft-title">Heart Locket</div>
-                            <div class="nft-num">#110 • Привязан к постоянному ID</div>
+                            <div class="nft-num">#110 • Защищен сервером</div>
                             <div class="nft-tag">Коллекционный NFT</div>
                         </div>
                     </div>
@@ -268,82 +278,109 @@
             return '';
         }
 
-        if (myUid && myName) startApp();
-
-        function login() {
-            const name = document.getElementById('username-input').value.trim();
-            if (!name) return alert('Введи имя!');
-            if (!myUid) {
-                myUid = 'uid_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-                localStorage.setItem('voicer_uid', myUid);
-            }
-            myName = name;
-            localStorage.setItem('voicer_username', name);
-            startApp();
+        function switchAuthMode(mode) {
+            authMode = mode;
+            document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+            document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+            document.getElementById('reg-name-input').style.display = mode === 'register' ? 'block' : 'none';
+            document.getElementById('auth-submit-btn').innerText = mode === 'register' ? 'Создать аккаунт' : 'Войти';
         }
 
-        function logout() {
-            localStorage.removeItem('voicer_uid');
-            localStorage.removeItem('voicer_user_num');
-            localStorage.removeItem('voicer_username');
+        // Проверяем активную сессию при открытии страницы
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (!db) return;
+            const { data } = await db.auth.getSession();
+            if (data && data.session) {
+                startApp(data.session.user);
+            }
+        });
+
+        async function handleAuth() {
+            if (!db) return alert('Ошибка подключения к базе.');
+            const email = document.getElementById('email-input').value.trim();
+            const password = document.getElementById('password-input').value.trim();
+            const regName = document.getElementById('reg-name-input').value.trim();
+
+            if (!email || !password) return alert('Введи почту и пароль!');
+            if (password.length < 6) return alert('Пароль должен быть не короче 6 символов!');
+
+            const btn = document.getElementById('auth-submit-btn');
+            btn.disabled = true;
+            btn.innerText = 'Загрузка...';
+
+            if (authMode === 'register') {
+                if (!regName) {
+                    btn.disabled = false;
+                    btn.innerText = 'Создать аккаунт';
+                    return alert('Введи свое имя для регистрации!');
+                }
+                const { data, error } = await db.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: { data: { display_name: regName } }
+                });
+                btn.disabled = false;
+                btn.innerText = 'Создать аккаунт';
+
+                if (error) return alert('Ошибка регистрации: ' + error.message);
+                if (data && data.user) {
+                    startApp(data.user, regName);
+                }
+            } else {
+                const { data, error } = await db.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+                btn.disabled = false;
+                btn.innerText = 'Войти';
+
+                if (error) return alert('Ошибка входа: ' + error.message);
+                if (data && data.user) {
+                    startApp(data.user);
+                }
+            }
+        }
+
+        async function logout() {
+            if (db) await db.auth.signOut();
             location.reload();
         }
 
-        async function startApp() {
+        async function startApp(authUser, initialName) {
+            myUid = authUser.id;
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('app').style.display = 'flex';
 
-            if (!db) return alert('Ошибка подключения к базе.');
+            const { data: existingMe } = await db.from('users').select('*').eq('id', myUid).maybeSingle();
 
-            const { data: existingMe, error: readErr } = await db.from('users').select('*').eq('id', myUid).maybeSingle();
-            if (readErr) {
-                alert('Ошибка чтения из базы: ' + readErr.message);
-            }
-            const { data: allUsers } = await db.from('users').select('user_num, nft');
-
-            let assignedNum = (existingMe && existingMe.user_num) || myUserNum;
-            if (!assignedNum) {
+            if (!existingMe) {
+                const { data: allUsers } = await db.from('users').select('user_num');
                 const maxNum = (allUsers || []).reduce((max, u) => Math.max(max, u.user_num || 10000), 10000);
-                assignedNum = maxNum + 1;
-            }
-            myUserNum = assignedNum;
-            localStorage.setItem('voicer_user_num', assignedNum);
+                const newNum = maxNum + 1;
+                const chosenName = initialName || (authUser.user_metadata && authUser.user_metadata.display_name) || authUser.email.split('@')[0];
 
-            let assignedNft = (existingMe && existingMe.nft) || '';
-            const hasOwner = (allUsers || []).some(u => u.nft === 'heart_locket_110');
-            if (!assignedNft && !hasOwner && assignedNum === 10001) {
-                assignedNft = 'heart_locket_110';
-            }
+                const { data: createdMe, error: insErr } = await db.from('users').insert({
+                    id: myUid,
+                    user_num: newNum,
+                    username: chosenName,
+                    bio: '',
+                    avatar: chosenName[0].toUpperCase(),
+                    online_at: new Date()
+                }).select().single();
 
-            myProfileData = {
-                id: myUid,
-                user_num: assignedNum,
-                username: (existingMe && existingMe.username) || myName,
-                bio: (existingMe && existingMe.bio) || '',
-                avatar: (existingMe && existingMe.avatar) || myName[0].toUpperCase(),
-                nft: assignedNft
-            };
+                if (insErr) alert('Ошибка создания профиля: ' + insErr.message);
+                if (createdMe) myProfileData = createdMe;
+            } else {
+                myProfileData = existingMe;
+            }
 
             updateMyHeaderUI();
-
-            const { error: writeErr } = await db.from('users').upsert({
-                id: myUid,
-                user_num: myProfileData.user_num,
-                username: myProfileData.username,
-                bio: myProfileData.bio,
-                avatar: myProfileData.avatar,
-                nft: myProfileData.nft,
-                online_at: new Date()
-            });
-            if (writeErr) {
-                alert('Ошибка записи в базу: ' + writeErr.message);
-            }
             loadUsers();
 
             if (window.Peer) {
                 peer = new Peer();
                 peer.on('open', async (peerId) => {
-                    await db.from('users').update({ peer_id: peerId }).eq('id', myUid);
+                    await db.from('users').update({ peer_id: peerId, online_at: new Date() }).eq('id', myUid);
                 });
 
                 peer.on('call', (call) => {
@@ -396,7 +433,6 @@
             myProfileData.username = newName;
             myProfileData.avatar = newAvatar;
             myProfileData.bio = newBio;
-            localStorage.setItem('voicer_username', newName);
 
             updateMyHeaderUI();
             document.getElementById('my-profile-modal').style.display = 'none';
