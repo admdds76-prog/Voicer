@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Voicer</title>
-    <script src="https://unpkg.com/@supabase/supabase-js@2.39.0/dist/umd/supabase.js"></script>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="https://unpkg.com"></script>
+    <script src="https://unpkg.com"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
         body { background: #e6ebee; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
@@ -24,25 +24,29 @@
         
         /* Левая колонка (Контакты) */
         .sidebar { width: 320px; border-right: 1px solid #dfe1e5; display: flex; flex-direction: column; background: #ffffff; }
-        .sidebar-header { padding: 15px; border-bottom: 1px solid #dfe1e5; display: flex; justify-content: space-between; align-items: center; }
+        .sidebar-header { padding: 14px 15px; border-bottom: 1px solid #dfe1e5; display: flex; justify-content: space-between; align-items: center; }
         .brand-title { font-weight: 700; color: #3390ec; font-size: 18px; }
-        .my-profile { font-size: 13px; color: #707579; }
-        .logout-btn { background: none; border: none; color: #e53935; cursor: pointer; font-size: 13px; }
+        .my-profile-btn { background: #f4f4f5; border: none; padding: 6px 12px; border-radius: 14px; font-size: 13px; font-weight: 600; color: #222; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .my-profile-btn:hover { background: #e4e4e7; }
         .users-list { flex: 1; overflow-y: auto; }
         .user-item { display: flex; align-items: center; padding: 12px 15px; cursor: pointer; transition: background 0.15s; }
         .user-item:hover { background: #f4f4f5; }
         .user-item.active { background: #3390ec; color: white; }
-        .avatar { width: 46px; height: 46px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 18px; margin-right: 12px; flex-shrink: 0; }
+        .avatar { width: 46px; height: 46px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px; margin-right: 12px; flex-shrink: 0; }
         .user-item.active .avatar { background: white; color: #3390ec; }
-        .user-info { overflow: hidden; }
+        .user-info { overflow: hidden; flex: 1; }
+        .user-name-row { display: flex; align-items: center; gap: 5px; }
         .user-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .user-status { font-size: 13px; color: #707579; margin-top: 2px; }
+        .nft-mini-badge { font-size: 14px; }
+        .user-status { font-size: 13px; color: #707579; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-item.active .user-status { color: #e0effc; }
 
         /* Правая колонка (Чат) */
         .chat-area { flex: 1; display: flex; flex-direction: column; background-color: #87a68a; background-image: radial-gradient(#749477 1px, transparent 1px); background-size: 20px 20px; position: relative; }
         .chat-header { height: 60px; background: white; border-bottom: 1px solid #dfe1e5; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
-        .chat-title { font-weight: 600; font-size: 16px; color: #222; }
+        .chat-user-clickable { display: flex; align-items: center; cursor: pointer; padding: 4px 8px; border-radius: 10px; transition: 0.15s; }
+        .chat-user-clickable:hover { background: #f4f4f5; }
+        .chat-title { font-weight: 600; font-size: 16px; color: #222; display: flex; align-items: center; gap: 5px; }
         .call-actions { display: flex; gap: 10px; }
         .icon-btn { background: #f4f4f5; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
         .icon-btn:hover { background: #e4e4e7; }
@@ -53,7 +57,6 @@
         .msg.in { align-self: flex-start; background: white; color: #222; border-bottom-left-radius: 4px; }
         .msg.out { align-self: flex-end; background: #eeffde; color: #222; border-bottom-right-radius: 4px; }
         .msg-time { font-size: 11px; color: #707579; text-align: right; margin-top: 4px; }
-
         /* Ввод сообщения */
         .input-area { background: white; padding: 12px 20px; display: flex; gap: 10px; align-items: center; }
         .input-area input { flex: 1; border: none; background: #f4f4f5; padding: 12px 16px; border-radius: 20px; font-size: 15px; outline: none; }
@@ -62,6 +65,29 @@
 
         .empty-state { flex: 1; display: flex; justify-content: center; align-items: center; color: white; font-weight: 500; }
         .empty-badge { background: rgba(0,0,0,0.3); padding: 6px 16px; border-radius: 20px; font-size: 14px; }
+
+        /* Модальные окна профиля */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.45); z-index: 90; justify-content: center; align-items: center; }
+        .profile-card { background: white; width: 360px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popIn 0.15s ease-out; }
+        @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .profile-top { background: #3390ec; color: white; padding: 24px 20px; text-align: center; position: relative; }
+        .close-modal { position: absolute; top: 12px; right: 15px; background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; }
+        .profile-big-avatar { width: 76px; height: 76px; border-radius: 50%; background: white; color: #3390ec; font-size: 34px; font-weight: bold; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+        .id-pill { display: inline-block; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; margin-top: 6px; }
+        .profile-body { padding: 20px; max-height: 70vh; overflow-y: auto; }
+        .field-label { font-size: 12px; color: #3390ec; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
+        .field-value { font-size: 15px; color: #222; margin-bottom: 16px; word-break: break-word; }
+        .profile-input { width: 100%; padding: 10px 12px; border: 1px solid #dfe1e5; border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none; }
+        .profile-input:focus { border-color: #3390ec; }
+        .save-profile-btn { width: 100%; padding: 11px; background: #3390ec; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
+        .logout-link { display: block; text-align: center; margin-top: 12px; color: #e53935; font-size: 13px; cursor: pointer; background: none; border: none; width: 100%; }
+
+        /* Карточка NFT Heart Locket #110 */
+        .nft-showcase { background: linear-gradient(135deg, #c97b36, #9e581e); border-radius: 14px; padding: 14px; color: white; display: flex; align-items: center; gap: 14px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(158, 88, 30, 0.3); }
+        .nft-art { width: 64px; height: 64px; background: rgba(255,255,255,0.12); border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .nft-title { font-weight: 700; font-size: 16px; }
+        .nft-num { font-size: 13px; opacity: 0.85; font-family: monospace; margin-top: 2px; }
+        .nft-tag { display: inline-block; background: rgba(0,0,0,0.25); padding: 2px 8px; border-radius: 8px; font-size: 11px; margin-top: 6px; }
 
         /* Окно звонка */
         #call-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 100; flex-direction: column; justify-content: center; align-items: center; color: white; }
@@ -83,24 +109,21 @@
     </style>
 </head>
 <body>
-
-    <!-- Экран входа -->
     <div id="login-screen">
         <h2>Voicer</h2>
-        <p>Введи свое имя, чтобы войти в сеть</p>
+        <p>Введи свое имя, чтобы получить постоянный ID и войти</p>
         <input type="text" id="username-input" placeholder="Например: Алекс" onkeypress="if(event.key==='Enter') login()">
         <button id="login-btn" onclick="login()">Продолжить</button>
     </div>
 
-    <!-- Основное окно -->
     <div id="app">
         <div class="sidebar">
             <div class="sidebar-header">
-                <div>
-                    <div class="brand-title">Voicer</div>
-                    <div class="my-profile" id="my-name-display"></div>
-                </div>
-                <button class="logout-btn" onclick="logout()">Выйти</button>
+                <div class="brand-title">Voicer</div>
+                <button class="my-profile-btn" onclick="openMyProfile()">
+                    <span id="my-avatar-mini">👤</span>
+                    <span id="my-name-display">Профиль</span>
+                </button>
             </div>
             <div class="users-list" id="users-list"></div>
         </div>
@@ -112,12 +135,12 @@
 
             <div id="active-chat" style="display: none; flex-direction: column; height: 100%;">
                 <div class="chat-header">
-                    <div style="display: flex; align-items: center;">
-                        <button class="back-btn" onclick="closeChatMobile()">←</button>
-                        <div class="avatar" id="chat-avatar" style="width: 38px; height: 38px; font-size: 15px;"></div>
+                    <div class="chat-user-clickable" onclick="openUserProfile()" title="Нажмите, чтобы открыть профиль">
+                        <button class="back-btn" onclick="event.stopPropagation(); closeChatMobile()">←</button>
+                        <div class="avatar" id="chat-avatar" style="width: 38px; height: 38px; font-size: 16px;"></div>
                         <div>
                             <div class="chat-title" id="chat-username"></div>
-                            <div style="font-size: 12px; color: #3390ec;">в сети</div>
+                            <div style="font-size: 12px; color: #3390ec;" id="chat-subtitle">в сети • нажми для профиля</div>
                         </div>
                     </div>
                     <div class="call-actions">
@@ -136,7 +159,51 @@
         </div>
     </div>
 
-    <!-- Окно звонка -->
+    <!-- Окно редактирования МОЕГО профиля -->
+    <div class="modal-overlay" id="my-profile-modal" onclick="if(event.target===this) this.style.display='none'">
+        <div class="profile-card">
+            <div class="profile-top">
+                <button class="close-modal" onclick="document.getElementById('my-profile-modal').style.display='none'">✕</button>
+                <div class="profile-big-avatar" id="edit-avatar-preview"></div>
+                <h3 id="edit-name-title"></h3>
+                <div class="id-pill" id="edit-id-badge"></div>
+            </div>
+            <div class="profile-body">
+                <div id="my-nft-container"></div>
+
+                <div class="field-label">Имя (можно менять в любое время)</div>
+                <input type="text" class="profile-input" id="edit-name-input" maxlength="25" placeholder="Ваше имя">
+
+                <div class="field-label">Аватар (смайлик или буква)</div>
+                <input type="text" class="profile-input" id="edit-avatar-input" maxlength="2" placeholder="Например: 🚀 или А">
+
+                <div class="field-label">О себе (описание профиля)</div>
+                <input type="text" class="profile-input" id="edit-bio-input" maxlength="100" placeholder="Напишите пару слов о себе...">
+
+                <button class="save-profile-btn" onclick="saveMyProfile()">Сохранить изменения</button>
+                <button class="logout-link" onclick="logout()">Сбросить сессию на этом устройстве</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Окно просмотра профиля СОБЕСЕДНИКА -->
+    <div class="modal-overlay" id="user-profile-modal" onclick="if(event.target===this) this.style.display='none'">
+        <div class="profile-card">
+            <div class="profile-top">
+                <button class="close-modal" onclick="document.getElementById('user-profile-modal').style.display='none'">✕</button>
+                <div class="profile-big-avatar" id="view-avatar"></div>
+                <h3 id="view-name"></h3>
+                <div class="id-pill" id="view-id-badge"></div>
+            </div>
+            <div class="profile-body">
+                <div id="view-nft-container"></div>
+
+                <div class="field-label">О себе</div>
+                <div class="field-value" id="view-bio">Пользователь пока не добавил описание.</div>
+            </div>
+        </div>
+    </div>
+
     <div id="call-modal">
         <div id="call-status-text">Звонок...</div>
         <div class="video-grid" id="video-grid">
@@ -156,83 +223,192 @@
             if (window.supabase) {
                 db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
             }
-        } catch (e) {
-            console.error('Ошибка инициализации базы:', e);
-        }
+        } catch (e) { console.error(e); }
 
-        let currentUser = localStorage.getItem('voicer_username') || '';
+        let myUid = localStorage.getItem('voicer_uid') || '';
+        let myUserNum = parseInt(localStorage.getItem('voicer_user_num') || '0', 10);
+        let myName = localStorage.getItem('voicer_username') || '';
+        let myProfileData = { id: myUid, user_num: myUserNum, username: myName, bio: '', avatar: '', nft: '' };
+        
         let selectedUser = null;
         let peer = null;
         let currentCall = null;
         let localStream = null;
 
-        if (currentUser) {
-            startApp();
+        const HEART_LOCKET_SVG = `
+            <svg viewBox="0 0 100 100" width="54" height="54">
+                <path d="M35 22 L40 12 L50 18 L60 12 L65 22 Z" fill="#ffd700" stroke="#222" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="40" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/>
+                <circle cx="50" cy="15" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/>
+                <circle cx="60" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/>
+                <path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="#ff3b8d" stroke="#ffd700" stroke-width="6"/>
+                <path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="none" stroke="#222" stroke-width="2.5"/>
+                <circle cx="50" cy="50" r="14" fill="#ffd700" stroke="#222" stroke-width="2.5"/>
+                <circle cx="50" cy="50" r="9" fill="#ff3b8d" stroke="#222" stroke-width="2"/>
+                <circle cx="47" cy="47" r="2.5" fill="#fff"/>
+                <circle cx="26" cy="48" r="4" fill="#a855f7" stroke="#222" stroke-width="2"/>
+                <circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#222" stroke-width="2"/>
+                <circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/>
+            </svg>
+        `;
+
+        function getNftHtml(nftCode) {
+            if (nftCode === 'heart_locket_110') {
+                return `
+                    <div class="nft-showcase">
+                        <div class="nft-art">${HEART_LOCKET_SVG}</div>
+                        <div>
+                            <div class="nft-title">Heart Locket</div>
+                            <div class="nft-num">#110 • Привязан к постоянному ID</div>
+                            <div class="nft-tag">Коллекционный NFT</div>
+                        </div>
+                    </div>
+                `;
+            }
+            return '';
         }
 
+        if (myUid && myName) startApp();
+
         function login() {
-            const input = document.getElementById('username-input');
-            const name = input.value.trim();
-            if (!name) {
-                alert('Введи имя!');
-                return;
+            const name = document.getElementById('username-input').value.trim();
+            if (!name) return alert('Введи имя!');
+            if (!myUid) {
+                myUid = 'uid_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+                localStorage.setItem('voicer_uid', myUid);
             }
-            currentUser = name;
+            myName = name;
             localStorage.setItem('voicer_username', name);
             startApp();
         }
 
         function logout() {
+            localStorage.removeItem('voicer_uid');
+            localStorage.removeItem('voicer_user_num');
             localStorage.removeItem('voicer_username');
             location.reload();
         }
 
-        function startApp() {
+        async function startApp() {
             document.getElementById('login-screen').style.display = 'none';
             document.getElementById('app').style.display = 'flex';
-            document.getElementById('my-name-display').innerText = 'Вы: ' + currentUser;
 
-            if (!db) {
-                alert('Не удалось подключиться к базе данных. Проверь интернет или VPN.');
-                return;
+            if (!db) return alert('Ошибка подключения к базе.');
+
+            const { data: existingMe } = await db.from('users').select('*').eq('id', myUid).maybeSingle();
+            const { data: allUsers } = await db.from('users').select('user_num, nft');
+
+            let assignedNum = (existingMe && existingMe.user_num) || myUserNum;
+            if (!assignedNum) {
+                const maxNum = (allUsers || []).reduce((max, u) => Math.max(max, u.user_num || 10000), 10000);
+                assignedNum = maxNum + 1;
             }
+            myUserNum = assignedNum;
+            localStorage.setItem('voicer_user_num', assignedNum);
+
+            let assignedNft = (existingMe && existingMe.nft) || '';
+            const hasOwner = (allUsers || []).some(u => u.nft === 'heart_locket_110');
+            if (!assignedNft && !hasOwner && assignedNum === 10001) {
+                assignedNft = 'heart_locket_110';
+            }
+
+            myProfileData = {
+                id: myUid,
+                user_num: assignedNum,
+                username: (existingMe && existingMe.username) || myName,
+                bio: (existingMe && existingMe.bio) || '',
+                avatar: (existingMe && existingMe.avatar) || myName[0].toUpperCase(),
+                nft: assignedNft
+            };
+
+            updateMyHeaderUI();
 
             if (window.Peer) {
                 peer = new Peer();
-                peer.on('open', async (id) => {
-                    await db.from('users').upsert({ id: currentUser, username: currentUser, peer_id: id, online_at: new Date() });
+                peer.on('open', async (peerId) => {
+                    await db.from('users').upsert({
+                        id: myUid,
+                        user_num: myProfileData.user_num,
+                        username: myProfileData.username,
+                        peer_id: peerId,
+                        bio: myProfileData.bio,
+                        avatar: myProfileData.avatar,
+                        nft: myProfileData.nft,
+                        online_at: new Date()
+                    });
                     loadUsers();
                 });
 
                 peer.on('call', (call) => {
                     const isVideo = call.metadata && call.metadata.video;
                     const callerName = (call.metadata && call.metadata.caller) || 'Собеседник';
-                    
                     document.getElementById('call-modal').style.display = 'flex';
                     document.getElementById('call-status-text').innerText = `Входящий ${isVideo ? 'видео' : 'аудио'}звонок от ${callerName}...`;
                     document.getElementById('video-grid').style.display = isVideo ? 'flex' : 'none';
-
                     document.getElementById('call-controls').innerHTML = `
                         <button class="accept-call-btn" onclick="answerIncomingCall()">Ответить</button>
                         <button class="end-call-btn" onclick="endCall()">Сбросить</button>
                     `;
-
                     window.incomingCallObj = call;
                     window.incomingIsVideo = isVideo;
                 });
-            } else {
-                db.from('users').upsert({ id: currentUser, username: currentUser, online_at: new Date() }).then(loadUsers);
             }
 
             db.channel('public:all')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, () => loadUsers())
                 .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, (payload) => {
                     const msg = payload.new;
-                    if (selectedUser && ((msg.sender === currentUser && msg.receiver === selectedUser.username) || (msg.sender === selectedUser.username && msg.receiver === currentUser))) {
+                    if (selectedUser && ((msg.sender === myUid && msg.receiver === selectedUser.id) || (msg.sender === selectedUser.id && msg.receiver === myUid))) {
                         appendMessage(msg);
                     }
                 })
                 .subscribe();
+        }
+        function updateMyHeaderUI() {
+            document.getElementById('my-avatar-mini').innerText = myProfileData.avatar || myProfileData.username[0].toUpperCase();
+            document.getElementById('my-name-display').innerText = myProfileData.username + (myProfileData.nft ? ' 💖' : '');
+        }
+
+        function openMyProfile() {
+            document.getElementById('edit-avatar-preview').innerText = myProfileData.avatar || myProfileData.username[0].toUpperCase();
+            document.getElementById('edit-name-title').innerText = myProfileData.username;
+            document.getElementById('edit-id-badge').innerText = 'Постоянный ID: ' + myProfileData.user_num;
+            document.getElementById('edit-name-input').value = myProfileData.username;
+            document.getElementById('edit-avatar-input').value = myProfileData.avatar || '';
+            document.getElementById('edit-bio-input').value = myProfileData.bio || '';
+            document.getElementById('my-nft-container').innerHTML = getNftHtml(myProfileData.nft);
+            document.getElementById('my-profile-modal').style.display = 'flex';
+        }
+
+        async function saveMyProfile() {
+            const newName = document.getElementById('edit-name-input').value.trim();
+            if (!newName) return alert('Имя не может быть пустым!');
+            const newAvatar = document.getElementById('edit-avatar-input').value.trim() || newName[0].toUpperCase();
+            const newBio = document.getElementById('edit-bio-input').value.trim();
+
+            myProfileData.username = newName;
+            myProfileData.avatar = newAvatar;
+            myProfileData.bio = newBio;
+            localStorage.setItem('voicer_username', newName);
+
+            updateMyHeaderUI();
+            document.getElementById('my-profile-modal').style.display = 'none';
+
+            await db.from('users').update({
+                username: newName,
+                avatar: newAvatar,
+                bio: newBio
+            }).eq('id', myUid);
+        }
+
+        function openUserProfile() {
+            if (!selectedUser) return;
+            document.getElementById('view-avatar').innerText = selectedUser.avatar || selectedUser.username[0].toUpperCase();
+            document.getElementById('view-name').innerText = selectedUser.username;
+            document.getElementById('view-id-badge').innerText = 'Постоянный ID: ' + (selectedUser.user_num || '—');
+            document.getElementById('view-bio').innerText = selectedUser.bio || 'Пользователь пока не добавил описание.';
+            document.getElementById('view-nft-container').innerHTML = getNftHtml(selectedUser.nft);
+            document.getElementById('user-profile-modal').style.display = 'flex';
         }
 
         async function loadUsers() {
@@ -242,15 +418,26 @@
             list.innerHTML = '';
 
             data.forEach(u => {
-                if (u.username === currentUser) return;
+                if (u.id === myUid) return;
+                if (selectedUser && selectedUser.id === u.id) {
+                    selectedUser = u;
+                    document.getElementById('chat-avatar').innerText = u.avatar || u.username[0].toUpperCase();
+                    document.getElementById('chat-username').innerHTML = u.username + (u.nft ? ' <span title="Heart Locket #110">💖</span>' : '');
+                }
                 const div = document.createElement('div');
-                div.className = 'user-item' + (selectedUser && selectedUser.username === u.username ? ' active' : '');
+                div.className = 'user-item' + (selectedUser && selectedUser.id === u.id ? ' active' : '');
                 div.onclick = () => selectChat(u);
+                const ava = u.avatar || u.username[0].toUpperCase();
+                const badge = u.nft ? '<span class="nft-mini-badge" title="Heart Locket #110">💖</span>' : '';
+                const subtext = u.bio ? u.bio : `ID: ${u.user_num || '—'}`;
                 div.innerHTML = `
-                    <div class="avatar">${u.username[0].toUpperCase()}</div>
+                    <div class="avatar">${ava}</div>
                     <div class="user-info">
-                        <div class="user-name">${u.username}</div>
-                        <div class="user-status">нажмите, чтобы открыть чат</div>
+                        <div class="user-name-row">
+                            <span class="user-name">${u.username}</span>
+                            ${badge}
+                        </div>
+                        <div class="user-status">${subtext}</div>
                     </div>
                 `;
                 list.appendChild(div);
@@ -262,8 +449,8 @@
             document.getElementById('app').classList.add('chat-open');
             document.getElementById('empty-state').style.display = 'none';
             document.getElementById('active-chat').style.display = 'flex';
-            document.getElementById('chat-username').innerText = user.username;
-            document.getElementById('chat-avatar').innerText = user.username[0].toUpperCase();
+            document.getElementById('chat-username').innerHTML = user.username + (user.nft ? ' <span title="Heart Locket #110">💖</span>' : '');
+            document.getElementById('chat-avatar').innerText = user.avatar || user.username[0].toUpperCase();
             loadUsers();
 
             const box = document.getElementById('messages-box');
@@ -271,21 +458,18 @@
 
             const { data } = await db.from('messages')
                 .select('*')
-                .or(`and(sender.eq.${currentUser},receiver.eq.${user.username}),and(sender.eq.${user.username},receiver.eq.${currentUser})`)
+                .or(`and(sender.eq.${myUid},receiver.eq.${user.id}),and(sender.eq.${user.id},receiver.eq.${myUid})`)
                 .order('created_at', { ascending: true });
 
             if (data) data.forEach(appendMessage);
         }
 
-        function closeChatMobile() {
-            document.getElementById('app').classList.remove('chat-open');
-        }
+        function closeChatMobile() { document.getElementById('app').classList.remove('chat-open'); }
 
         function appendMessage(msg) {
             const box = document.getElementById('messages-box');
-            const isOut = msg.sender === currentUser;
+            const isOut = msg.sender === myUid;
             const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            
             const div = document.createElement('div');
             div.className = 'msg ' + (isOut ? 'out' : 'in');
             div.innerHTML = `<div>${msg.text}</div><div class="msg-time">${time}</div>`;
@@ -298,17 +482,12 @@
             const text = input.value.trim();
             if (!text || !selectedUser) return;
             input.value = '';
-
-            await db.from('messages').insert({
-                sender: currentUser,
-                receiver: selectedUser.username,
-                text: text
-            });
+            await db.from('messages').insert({ sender: myUid, receiver: selectedUser.id, text: text });
         }
 
         async function initiateCall(withVideo) {
             if (!selectedUser || !peer) return;
-            const { data } = await db.from('users').select('peer_id').eq('username', selectedUser.username).single();
+            const { data } = await db.from('users').select('peer_id').eq('id', selectedUser.id).single();
             if (!data || !data.peer_id) return alert('Пользователь сейчас не в сети!');
 
             try {
@@ -319,19 +498,13 @@
                 document.getElementById('call-status-text').innerText = `Звоним ${selectedUser.username}...`;
                 document.getElementById('call-controls').innerHTML = `<button class="end-call-btn" onclick="endCall()">Завершить</button>`;
 
-                currentCall = peer.call(data.peer_id, localStream, {
-                    metadata: { video: withVideo, caller: currentUser }
-                });
-
+                currentCall = peer.call(data.peer_id, localStream, { metadata: { video: withVideo, caller: myProfileData.username } });
                 currentCall.on('stream', (remoteStream) => {
                     document.getElementById('call-status-text').innerText = `Разговор с ${selectedUser.username}`;
                     document.getElementById('remote-video').srcObject = remoteStream;
                 });
-
                 currentCall.on('close', endCall);
-            } catch (err) {
-                alert('Нет доступа к микрофону или камере: ' + err.message);
-            }
+            } catch (err) { alert('Нет доступа к микрофону или камере: ' + err.message); }
         }
 
         async function answerIncomingCall() {
@@ -342,28 +515,17 @@
                 document.getElementById('local-video').srcObject = localStream;
                 document.getElementById('call-controls').innerHTML = `<button class="end-call-btn" onclick="endCall()">Завершить</button>`;
                 document.getElementById('call-status-text').innerText = 'Идет разговор...';
-
                 call.answer(localStream);
                 currentCall = call;
-
-                call.on('stream', (remoteStream) => {
-                    document.getElementById('remote-video').srcObject = remoteStream;
-                });
-
+                call.on('stream', (remoteStream) => { document.getElementById('remote-video').srcObject = remoteStream; });
                 call.on('close', endCall);
-            } catch (err) {
-                alert('Ошибка доступа к камере/микрофону: ' + err.message);
-                endCall();
-            }
+            } catch (err) { alert('Ошибка доступа к камере/микрофону: ' + err.message); endCall(); }
         }
 
         function endCall() {
             if (currentCall) currentCall.close();
             if (window.incomingCallObj) window.incomingCallObj.close();
-            if (localStream) {
-                localStream.getTracks().forEach(track => track.stop());
-                localStream = null;
-            }
+            if (localStream) { localStream.getTracks().forEach(track => track.stop()); localStream = null; }
             document.getElementById('call-modal').style.display = 'none';
         }
     </script>
