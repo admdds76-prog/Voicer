@@ -49,6 +49,9 @@
         html, body { width: 100%; height: 100%; background: var(--bg-body); color: var(--text-main); overflow: hidden; transition: background 0.2s, color 0.2s; }
         body { display: flex; justify-content: center; align-items: center; }
         
+        .ui-svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; flex-shrink: 0; }
+        .ui-svg-sm { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: inline-block; vertical-align: middle; }
+
         #snow-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 95; display: none; }
 
         #login-screen { background: var(--bg-main); padding: 36px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); text-align: center; width: 370px; max-width: 92vw; z-index: 10; }
@@ -71,10 +74,10 @@
         
         .sidebar { width: 320px; height: 100%; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; background: var(--bg-main); }
         .sidebar-header { padding: 12px 14px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-shrink: 0; }
-        .brand-title { font-weight: 700; color: var(--accent); font-size: 17px; display: flex; align-items: center; gap: 6px; }
-        .theme-toggle-btn { background: var(--bg-secondary); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+        .brand-title { font-weight: 700; color: var(--accent); font-size: 19px; display: flex; align-items: center; gap: 8px; }
+        .theme-toggle-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
         .theme-toggle-btn:hover { background: var(--bg-hover); }
-        .my-profile-btn { background: var(--bg-secondary); border: none; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 6px; max-width: 165px; }
+        .my-profile-btn { background: var(--bg-secondary); border: none; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 6px; max-width: 175px; }
         .my-profile-btn:hover { background: var(--bg-hover); }
         .mini-ava { width: 26px; height: 26px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-size: 13px; font-weight: bold; overflow: hidden; flex-shrink: 0; }
         .mini-ava img, .avatar img, .profile-big-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -82,14 +85,14 @@
         .search-bar-wrap { padding: 10px 12px; border-bottom: 1px solid var(--border-color); background: var(--bg-main); position: relative; flex-shrink: 0; }
         .search-input { width: 100%; padding: 9px 32px 9px 14px; border-radius: 18px; border: 1px solid transparent; background: var(--bg-secondary); color: var(--text-main); font-size: 15px; outline: none; transition: 0.15s; }
         .search-input:focus { border-color: var(--accent); background: var(--bg-main); }
-        .search-clear-btn { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 14px; display: none; }
+        .search-clear-btn { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; display: none; }
         .list-section-label { font-size: 11px; font-weight: 700; color: var(--accent); text-transform: uppercase; padding: 10px 15px 4px; letter-spacing: 0.4px; }
         .sidebar-empty-hint { padding: 28px 20px; text-align: center; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
 
         .plus-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); flex-shrink: 0; vertical-align: middle; }
         .plus-badge.on-blue { background: rgba(255, 255, 255, 0.25); }
         .user-item.active .plus-badge { background: rgba(255, 255, 255, 0.28); }
-        .pin-badge { font-size: 12px; margin-left: auto; flex-shrink: 0; }
+        .pin-badge { margin-left: auto; flex-shrink: 0; opacity: 0.75; display: inline-flex; align-items: center; }
 
         .users-list { flex: 1; overflow-y: auto; }
         .user-item { display: flex; align-items: center; padding: 11px 15px; cursor: pointer; transition: background 0.15s; }
@@ -109,39 +112,36 @@
         .chat-user-clickable:hover { background: var(--bg-secondary); }
         .chat-title { font-weight: 600; font-size: 15px; color: var(--text-main); display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .call-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
-        .icon-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 15px; display: flex; justify-content: center; align-items: center; transition: 0.2s; flex-shrink: 0; }
+        .icon-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; flex-shrink: 0; }
         .icon-btn:hover { background: var(--bg-hover); }
         .icon-btn.pinned-active { background: var(--accent); color: white; }
-        .mute-chat-btn { background: var(--bg-secondary); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; }
+        .mute-chat-btn { background: var(--bg-secondary); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; color: var(--text-main); display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; }
         .mute-chat-btn:hover { background: var(--bg-hover); }
         .mute-chat-btn.muted { background: #ffebee; color: #d32f2f; }
 
         .messages { flex: 1; padding: 14px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 8px; }
-        .msg { max-width: 78%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; position: relative; word-wrap: break-word; overflow-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.15); cursor: pointer; user-select: none; }
+        .msg { max-width: 78%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; position: relative; word-wrap: break-word; overflow-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.15); cursor: pointer; }
         .msg.in { align-self: flex-start; background: var(--msg-in); color: var(--text-main); border-bottom-left-radius: 4px; }
         .msg.out { align-self: flex-end; background: var(--msg-out); color: var(--text-main); border-bottom-right-radius: 4px; }
-        .msg-photo-wrap { position: relative; display: inline-block; max-width: 100%; }
-        .msg-photo { max-width: 100%; max-height: 280px; border-radius: 10px; display: block; margin-bottom: 2px; }
-        .photo-zoom-btn { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.55); color: white; border: none; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .msg-photo { max-width: 100%; max-height: 280px; border-radius: 10px; display: block; cursor: pointer; margin-bottom: 2px; }
         .msg-reactions-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
         .reaction-pill { display: inline-flex; align-items: center; gap: 3px; background: rgba(51, 144, 236, 0.14); border: 1px solid rgba(51, 144, 236, 0.35); color: var(--text-main); padding: 2px 7px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; user-select: none; }
         .reaction-pill.mine { background: var(--accent); color: #ffffff; border-color: var(--accent); }
         .msg-time { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 4px; }
 
-        /* Всплывающая панель реакций прямо над сообщением */
         .msg-ctx-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: transparent; z-index: 110; }
         .msg-ctx-box { position: fixed; background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 26px; padding: 6px 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.22); display: flex; align-items: center; gap: 4px; animation: popIn 0.12s ease-out; max-width: 94vw; }
         .msg-ctx-reactions { display: flex; align-items: center; gap: 2px; }
         .react-pick-btn { background: transparent; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s; flex-shrink: 0; }
         .react-pick-btn:hover { transform: scale(1.2); background: var(--bg-secondary); }
-        .msg-ctx-del-btn { background: #ffebee; color: #d32f2f; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-left: 4px; flex-shrink: 0; }
+        .msg-ctx-del-btn { background: #ffebee; color: #d32f2f; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-left: 4px; flex-shrink: 0; }
         .msg-ctx-del-btn:hover { background: #ffcdd2; }
 
         .input-area { flex-shrink: 0; background: var(--bg-main); padding: 8px 10px; display: flex; gap: 6px; align-items: center; border-top: 1px solid var(--border-color); width: 100%; }
-        .attach-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; transition: 0.15s; }
+        .attach-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-shrink: 0; transition: 0.15s; }
         .attach-btn:hover { background: var(--bg-hover); }
         .input-area input[type="text"] { flex: 1; min-width: 0; width: 100%; border: none; background: var(--bg-secondary); color: var(--text-main); padding: 10px 14px; border-radius: 20px; font-size: 16px; outline: none; }
-        .send-btn { background: var(--accent); color: white; border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 17px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .send-btn { background: var(--accent); color: white; border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
         .send-btn:hover { background: var(--accent-hover); }
         .muted-notice-bar { flex-shrink: 0; background: var(--bg-main); padding: 14px 20px; text-align: center; color: #e53935; font-size: 14px; font-weight: 600; border-top: 1px solid var(--border-color); }
 
@@ -153,7 +153,7 @@
         .profile-top { background: var(--accent); color: white; padding: 22px 20px; text-align: center; position: relative; }
         .close-modal { position: absolute; top: 12px; right: 15px; background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; }
         .profile-big-avatar { width: 84px; height: 84px; border-radius: 50%; background: white; color: var(--accent); font-size: 36px; font-weight: bold; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); overflow: hidden; position: relative; }
-        .upload-photo-btn { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5); color: white; padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: inline-block; }
+        .upload-photo-btn { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5); color: white; padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: inline-flex; align-items: center; gap: 6px; }
         .upload-photo-btn:hover { background: rgba(255,255,255,0.32); }
         .profile-title-row { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 19px; font-weight: 700; }
         .id-pill { display: inline-block; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; margin-top: 6px; }
@@ -171,8 +171,7 @@
         .plus-feature-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--plus-card-border); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--text-main); }
         .snow-toggle-btn { background: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-main); padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s; }
         .snow-toggle-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
-        .snow-locked-tag { font-size: 11px; color: var(--text-muted); background: var(--bg-main); padding: 4px 9px; border-radius: 12px; border: 1px solid var(--border-color); }
-
+        .snow-locked-tag { font-size: 11px; color: var(--text-muted); background: var(--bg-main); padding: 4px 9px; border-radius: 12px; border: 1px solid var(--border-color); display: inline-flex; align-items: center; gap: 4px; }
         .profile-input { width: 100%; padding: 10px 12px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 15px; margin-bottom: 14px; outline: none; }
         .profile-input:focus { border-color: var(--accent); }
         .username-input-wrap { display: flex; align-items: center; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 10px; padding-left: 12px; }
@@ -214,18 +213,22 @@
         .accept-call-btn { background: #43a047; color: white; border: none; padding: 14px 28px; border-radius: 30px; font-size: 16px; font-weight: bold; cursor: pointer; }
         #call-status-text { font-size: 20px; margin-bottom: 20px; font-weight: 600; }
 
+        .ui-svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; flex-shrink: 0; }
+        .ui-svg-sm { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: inline-block; vertical-align: middle; }
+
         @media (max-width: 700px) {
             .sidebar { width: 100%; }
             .chat-area { display: none; width: 100%; }
             #app.chat-open .sidebar { display: none; }
             #app.chat-open .chat-area { display: flex; }
-            .back-btn { display: inline-block !important; margin-right: 4px; background: none; border: none; font-size: 20px; color: var(--text-main); cursor: pointer; flex-shrink: 0; }
+            .back-btn { display: inline-flex !important; align-items: center; justify-content: center; margin-right: 4px; background: none; border: none; color: var(--text-main); cursor: pointer; flex-shrink: 0; }
             .chat-header { padding: 0 8px; gap: 4px; }
             .chat-user-clickable { padding: 2px 4px; }
             .chat-user-clickable .avatar { width: 32px !important; height: 32px !important; font-size: 14px !important; margin-right: 8px; }
             .chat-title { font-size: 14px; }
             #chat-subtitle { font-size: 10px !important; }
-            .icon-btn, .mute-chat-btn { width: 30px; height: 30px; font-size: 14px; }
+            .icon-btn, .mute-chat-btn { width: 30px; height: 30px; }
+            .ui-svg { width: 15px; height: 15px; }
             .call-actions { gap: 3px; }
             .react-pick-btn { width: 32px; height: 32px; font-size: 18px; }
         }
@@ -269,17 +272,21 @@
         <div class="sidebar">
             <div class="sidebar-header">
                 <div class="brand-title">
-                    <span>Voicer 🔒</span>
-                    <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Переключить темную/светлую тему">🌙</button>
+                    <span>Voicer</span>
+                    <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Переключить темную/светлую тему">
+                        <svg class="ui-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
                 </div>
                 <button class="my-profile-btn" onclick="openMyProfile()">
-                    <div class="mini-ava" id="my-avatar-mini">👤</div>
+                    <div class="mini-ava" id="my-avatar-mini"></div>
                     <span id="my-name-display" style="display:flex;align-items:center;gap:4px;overflow:hidden;">Профиль</span>
                 </button>
             </div>
             <div class="search-bar-wrap">
                 <input type="text" class="search-input" id="user-search-input" placeholder="Поиск по @username или Email..." oninput="onSearchInput()">
-                <button class="search-clear-btn" id="search-clear-btn" onclick="clearSearch()">✕</button>
+                <button class="search-clear-btn" id="search-clear-btn" onclick="clearSearch()">
+                    <svg class="ui-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
             </div>
             <div class="users-list" id="users-list"></div>
         </div>
@@ -292,7 +299,9 @@
             <div id="active-chat">
                 <div class="chat-header">
                     <div class="chat-user-clickable" onclick="openUserProfile()" title="Нажмите, чтобы открыть профиль">
-                        <button class="back-btn" onclick="event.stopPropagation(); closeChatMobile()">←</button>
+                        <button class="back-btn" onclick="event.stopPropagation(); closeChatMobile()">
+                            <svg class="ui-svg" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
                         <div class="avatar" id="chat-avatar" style="width: 38px; height: 38px; font-size: 16px;"></div>
                         <div>
                             <div class="chat-title" id="chat-username"></div>
@@ -300,25 +309,39 @@
                         </div>
                     </div>
                     <div class="call-actions">
-                        <button class="icon-btn" id="chat-pin-btn" onclick="togglePinChat()" title="Закрепить или открепить чат">📌</button>
-                        <button class="icon-btn" onclick="deleteCurrentChat()" title="Удалить чат" style="color: #e53935;">🗑️</button>
-                        <button class="mute-chat-btn" id="chat-mute-btn" onclick="toggleMuteUser()" title="Запретить или разрешить писать вам">🔇</button>
-                        <button class="icon-btn" title="Аудиозвонок" onclick="initiateCall(false)">📞</button>
-                        <button class="icon-btn" title="Видеозвонок" onclick="initiateCall(true)">📹</button>
+                        <button class="icon-btn" id="chat-pin-btn" onclick="togglePinChat()" title="Закрепить или открепить чат">
+                            <svg class="ui-svg" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+                        </button>
+                        <button class="icon-btn" onclick="deleteCurrentChat()" title="Удалить чат" style="color: #e53935;">
+                            <svg class="ui-svg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                        <button class="mute-chat-btn" id="chat-mute-btn" onclick="toggleMuteUser()" title="Запретить или разрешить писать вам">
+                            <svg class="ui-svg" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                        </button>
+                        <button class="icon-btn" title="Аудиозвонок" onclick="initiateCall(false)">
+                            <svg class="ui-svg" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        </button>
+                        <button class="icon-btn" title="Видеозвонок" onclick="initiateCall(true)">
+                            <svg class="ui-svg" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                        </button>
                     </div>
                 </div>
 
                 <div class="messages" id="messages-box"></div>
 
                 <div class="muted-notice-bar" id="muted-by-peer-bar" style="display: none;">
-                    🔇 Этот пользователь запретил вам отправлять ему сообщения (Mute)
+                    Этот пользователь запретил вам отправлять ему сообщения (Mute)
                 </div>
 
                 <div class="input-area" id="chat-input-area">
                     <input type="file" id="chat-photo-input" accept="image/*" style="display: none;" onchange="sendPhotoMessage(event)">
-                    <button class="attach-btn" title="Отправить картинку из файлов" onclick="document.getElementById('chat-photo-input').click()">📎</button>
+                    <button class="attach-btn" title="Отправить картинку из файлов" onclick="document.getElementById('chat-photo-input').click()">
+                        <svg class="ui-svg" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    </button>
                     <input type="text" id="msg-input" enterkeyhint="send" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); sendMessage(); }">
-                    <button class="send-btn" onclick="sendMessage()">➤</button>
+                    <button class="send-btn" onclick="sendMessage()">
+                        <svg class="ui-svg" style="stroke:#ffffff;fill:#ffffff;" viewBox="0 0 24 24"><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </button>
                 </div>
             </div>
         </div>
@@ -330,7 +353,10 @@
                 <div class="profile-big-avatar" id="edit-avatar-preview"></div>
                 <div>
                     <input type="file" id="avatar-file-input" accept="image/*" style="display: none;" onchange="handleAvatarFile(event)">
-                    <button class="upload-photo-btn" onclick="document.getElementById('avatar-file-input').click()">📷 Загрузить фото из файлов</button>
+                    <button class="upload-photo-btn" onclick="document.getElementById('avatar-file-input').click()">
+                        <svg class="ui-svg-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        <span>Загрузить фото</span>
+                    </button>
                 </div>
                 <div class="profile-title-row" id="edit-name-title"></div>
                 <div class="id-pill" id="edit-id-badge"></div>
@@ -395,7 +421,6 @@
         </div>
     </div>
 
-    <!-- Всплывающая панель реакций прямо над сообщением -->
     <div class="msg-ctx-overlay" id="msg-ctx-modal" onclick="if(event.target===this) closeMsgMenu()">
         <div class="msg-ctx-box" id="msg-ctx-box">
             <div class="msg-ctx-reactions">
@@ -406,7 +431,9 @@
                 <button class="react-pick-btn" onclick="toggleMsgReaction('😮')">😮</button>
                 <button class="react-pick-btn" onclick="toggleMsgReaction('😢')">😢</button>
             </div>
-            <button class="msg-ctx-del-btn" id="msg-ctx-delete-btn" onclick="deleteSelectedMessage()" title="Удалить сообщение">🗑️</button>
+            <button class="msg-ctx-del-btn" id="msg-ctx-delete-btn" onclick="deleteSelectedMessage()" title="Удалить сообщение">
+                <svg class="ui-svg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
         </div>
     </div>
 
@@ -435,11 +462,20 @@
             }
         } catch (e) { console.error(e); }
 
+        const ICON_MOON = `<svg class="ui-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+        const ICON_SUN = `<svg class="ui-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+        const ICON_SNOW = `<svg class="ui-svg-sm" viewBox="0 0 24 24"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="M20 16l-4-4 4-4"/><path d="M4 8l4 4-4 4"/><path d="M16 4l-4 4-4-4"/><path d="M8 20l4-4 4 4"/></svg>`;
+        const ICON_LOCK = `<svg class="ui-svg-sm" style="width:12px;height:12px;" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+        const ICON_PIN_SM = `<svg class="ui-svg-sm" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
+        const ICON_MUTE_ON = `<svg class="ui-svg" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+        const ICON_MUTE_OFF = `<svg class="ui-svg" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
+        const ICON_MUTE_SM = `<svg class="ui-svg-sm" style="margin-left:3px;opacity:0.75;" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+
         function applySavedTheme() {
             const isDark = localStorage.getItem('voicer_dark_theme') === '1';
             document.body.classList.toggle('dark-theme', isDark);
             const btn = document.getElementById('theme-toggle-btn');
-            if (btn) btn.innerText = isDark ? '☀️' : '🌙';
+            if (btn) btn.innerHTML = isDark ? ICON_SUN : ICON_MOON;
         }
         applySavedTheme();
 
@@ -447,7 +483,7 @@
             const isDark = !document.body.classList.contains('dark-theme');
             document.body.classList.toggle('dark-theme', isDark);
             localStorage.setItem('voicer_dark_theme', isDark ? '1' : '0');
-            document.getElementById('theme-toggle-btn').innerText = isDark ? '☀️' : '🌙';
+            document.getElementById('theme-toggle-btn').innerHTML = isDark ? ICON_SUN : ICON_MOON;
         }
 
         let snowAnimId = null;
@@ -522,7 +558,6 @@
             updateSnowEffect();
             document.getElementById('my-plus-banner').innerHTML = getMyPlusBannerHtml();
         }
-
         let authMode = 'login';
         let pendingVerifyEmail = '';
         let pendingVerifyName = '';
@@ -582,9 +617,9 @@
             const isPlus = Boolean(myProfileData && myProfileData.is_plus);
             const snowOn = localStorage.getItem('voicer_plus_snow') === '1';
             if (isPlus) {
-                return `<div class="plus-status-card"><div class="plus-card-top"><div><div class="plus-status-title">${getPlusBadgeHtml(true, false)}<span>Voicer Plus</span></div><div class="plus-status-sub">Активная подписка</div></div><span style="font-size:12px;font-weight:700;color:var(--accent);">ACTIVE</span></div><div class="plus-feature-row"><span>❄️ Падающий снег на экране</span><button class="snow-toggle-btn ${snowOn ? 'active' : ''}" onclick="togglePlusSnow()">${snowOn ? 'Включен' : 'Выключен'}</button></div></div>`;
+                return `<div class="plus-status-card"><div class="plus-card-top"><div><div class="plus-status-title">${getPlusBadgeHtml(true, false)}<span>Voicer Plus</span></div><div class="plus-status-sub">Активная подписка</div></div><span style="font-size:12px;font-weight:700;color:var(--accent);">ACTIVE</span></div><div class="plus-feature-row"><span style="display:flex;align-items:center;gap:6px;">${ICON_SNOW}<span>Падающий снег на экране</span></span><button class="snow-toggle-btn ${snowOn ? 'active' : ''}" onclick="togglePlusSnow()">${snowOn ? 'Включен' : 'Выключен'}</button></div></div>`;
             }
-            return `<div class="plus-status-card"><div class="plus-card-top"><div><div class="plus-status-title">${getPlusBadgeHtml(true, false)}<span>Voicer Plus</span></div><div class="plus-status-sub">Эксклюзивные эффекты профиля</div></div></div><div class="plus-feature-row"><span>❄️ Падающий снег на экране</span><span class="snow-locked-tag">🔒 Только в Plus</span></div></div>`;
+            return `<div class="plus-status-card"><div class="plus-card-top"><div><div class="plus-status-title">${getPlusBadgeHtml(true, false)}<span>Voicer Plus</span></div><div class="plus-status-sub">Эксклюзивные эффекты профиля</div></div></div><div class="plus-feature-row"><span style="display:flex;align-items:center;gap:6px;">${ICON_SNOW}<span>Падающий снег на экране</span></span><span class="snow-locked-tag">${ICON_LOCK}<span>Только в Plus</span></span></div></div>`;
         }
 
         function getPeerPlusBannerHtml(isPlus) {
@@ -1149,10 +1184,10 @@
             const muteBtn = document.getElementById('chat-mute-btn');
             if (isMutedByMe) {
                 muteBtn.classList.add('muted');
-                muteBtn.innerHTML = '🔊';
+                muteBtn.innerHTML = ICON_MUTE_OFF;
             } else {
                 muteBtn.classList.remove('muted');
-                muteBtn.innerHTML = '🔇';
+                muteBtn.innerHTML = ICON_MUTE_ON;
             }
 
             const peerMuted = Array.isArray(selectedUser.muted_users) ? selectedUser.muted_users : [];
@@ -1187,15 +1222,16 @@
             const avaHtml = renderAvatarContent(u.avatar, u.username);
             const plusHtml = getPlusBadgeHtml(u.is_plus, false);
             const isMuted = myMuted.includes(u.id);
-            const muteMark = isMuted ? ' 🔇' : '';
-            const pinMark = isPinned ? '<span class="pin-badge">📌</span>' : '';
+            const muteMark = isMuted ? ICON_MUTE_SM : '';
+            const pinMark = isPinned ? `<span class="pin-badge">${ICON_PIN_SM}</span>` : '';
             const tagSub = matchedTagText || (u.username_tag ? `@${u.username_tag}` : `ID: ${u.user_num || '—'}`);
             const subtext = isMuted ? 'В режиме Mute (не может писать)' : (matchedTagText ? tagSub : (u.bio || tagSub));
             div.innerHTML = `
                 <div class="avatar">${avaHtml}</div>
                 <div class="user-info">
                     <div class="user-name-row">
-                        <span class="user-name">${u.username}${muteMark}</span>
+                        <span class="user-name">${u.username}</span>
+                        ${muteMark}
                         ${plusHtml}
                         ${pinMark}
                     </div>
