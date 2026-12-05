@@ -7,104 +7,146 @@
     <script src="supabase.js"></script>
     <script src="https://unpkg.com"></script>
     <style>
+        :root {
+            --bg-body: #e6ebee;
+            --bg-main: #ffffff;
+            --bg-secondary: #f4f4f5;
+            --bg-hover: #e4e4e7;
+            --border-color: #dfe1e5;
+            --text-main: #222222;
+            --text-muted: #707579;
+            --chat-bg: #87a68a;
+            --chat-dots: #749477;
+            --msg-in: #ffffff;
+            --msg-out: #eeffde;
+            --accent: #3390ec;
+            --accent-hover: #2b7cd3;
+            --plus-card-bg: #f4f8fd;
+            --plus-card-border: #d0e4fb;
+            --plus-card-text: #1d4ed8;
+        }
+
+        body.dark-theme {
+            --bg-body: #0e1621;
+            --bg-main: #17212b;
+            --bg-secondary: #242f3d;
+            --bg-hover: #2b3847;
+            --border-color: #0e1621;
+            --text-main: #f5f5f5;
+            --text-muted: #7f91a4;
+            --chat-bg: #0e1621;
+            --chat-dots: #15202b;
+            --msg-in: #182533;
+            --msg-out: #2b5278;
+            --accent: #5288c1;
+            --accent-hover: #4275ab;
+            --plus-card-bg: #1e2c3a;
+            --plus-card-border: #2b3e52;
+            --plus-card-text: #6ab2f2;
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        body { background: #e6ebee; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        body { background: var(--bg-body); color: var(--text-main); height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; transition: background 0.2s, color 0.2s; }
         
         /* Экран входа и регистрации */
-        #login-screen { background: white; padding: 36px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; width: 370px; z-index: 10; }
-        #login-screen h2 { color: #3390ec; margin-bottom: 6px; font-size: 28px; }
-        #login-screen p { color: #707579; font-size: 14px; margin-bottom: 18px; }
-        .auth-tabs { display: flex; background: #f4f4f5; border-radius: 10px; padding: 4px; margin-bottom: 16px; }
-        .auth-tab { flex: 1; padding: 8px; border: none; background: transparent; border-radius: 8px; font-weight: 600; font-size: 14px; color: #707579; cursor: pointer; }
-        .auth-tab.active { background: white; color: #3390ec; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
-        #login-screen input { width: 100%; padding: 12px 14px; border: 1px solid #dfe1e5; border-radius: 10px; font-size: 15px; margin-bottom: 12px; outline: none; }
-        #login-screen input:focus { border-color: #3390ec; }
-        #login-screen button.submit-btn { width: 100%; padding: 12px; background: #3390ec; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 4px; }
-        #login-screen button.submit-btn:hover { background: #2b7cd3; }
+        #login-screen { background: var(--bg-main); padding: 36px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); text-align: center; width: 370px; z-index: 10; }
+        #login-screen h2 { color: var(--accent); margin-bottom: 6px; font-size: 28px; }
+        #login-screen p { color: var(--text-muted); font-size: 14px; margin-bottom: 18px; }
+        .auth-tabs { display: flex; background: var(--bg-secondary); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
+        .auth-tab { flex: 1; padding: 8px; border: none; background: transparent; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--text-muted); cursor: pointer; }
+        .auth-tab.active { background: var(--bg-main); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+        #login-screen input { width: 100%; padding: 12px 14px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 15px; margin-bottom: 12px; outline: none; }
+        #login-screen input:focus { border-color: var(--accent); }
+        #login-screen button.submit-btn { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 4px; }
+        #login-screen button.submit-btn:hover { background: var(--accent-hover); }
 
         /* Основной интерфейс Voicer */
-        #app { display: none; width: 100vw; height: 100vh; background: white; }
+        #app { display: none; width: 100vw; height: 100vh; background: var(--bg-main); }
         
         /* Левая колонка (Контакты) */
-        .sidebar { width: 320px; border-right: 1px solid #dfe1e5; display: flex; flex-direction: column; background: #ffffff; }
-        .sidebar-header { padding: 14px 15px; border-bottom: 1px solid #dfe1e5; display: flex; justify-content: space-between; align-items: center; }
-        .brand-title { font-weight: 700; color: #3390ec; font-size: 18px; }
-        .my-profile-btn { background: #f4f4f5; border: none; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #222; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-        .my-profile-btn:hover { background: #e4e4e7; }
+        .sidebar { width: 320px; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; background: var(--bg-main); }
+        .sidebar-header { padding: 12px 14px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .brand-title { font-weight: 700; color: var(--accent); font-size: 17px; display: flex; align-items: center; gap: 6px; }
+        .theme-toggle-btn { background: var(--bg-secondary); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+        .theme-toggle-btn:hover { background: var(--bg-hover); }
+        .my-profile-btn { background: var(--bg-secondary); border: none; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 6px; max-width: 165px; }
+        .my-profile-btn:hover { background: var(--bg-hover); }
         .mini-ava { width: 26px; height: 26px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-size: 13px; font-weight: bold; overflow: hidden; flex-shrink: 0; }
         .mini-ava img, .avatar img, .profile-big-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
         /* Белый бейдж Voicer Plus (+) */
-        .plus-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #3390ec; flex-shrink: 0; vertical-align: middle; }
+        .plus-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); flex-shrink: 0; vertical-align: middle; }
         .plus-badge.on-blue { background: rgba(255, 255, 255, 0.25); }
         .user-item.active .plus-badge { background: rgba(255, 255, 255, 0.28); }
 
         .users-list { flex: 1; overflow-y: auto; }
         .user-item { display: flex; align-items: center; padding: 12px 15px; cursor: pointer; transition: background 0.15s; }
-        .user-item:hover { background: #f4f4f5; }
-        .user-item.active { background: #3390ec; color: white; }
+        .user-item:hover { background: var(--bg-secondary); }
+        .user-item.active { background: var(--accent); color: white; }
         .avatar { width: 46px; height: 46px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px; margin-right: 12px; flex-shrink: 0; overflow: hidden; }
-        .user-item.active .avatar { background: white; color: #3390ec; }
+        .user-item.active .avatar { background: white; color: var(--accent); }
         .user-info { overflow: hidden; flex: 1; }
         .user-name-row { display: flex; align-items: center; gap: 5px; }
         .user-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .user-status { font-size: 13px; color: #707579; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-status { font-size: 13px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-item.active .user-status { color: #e0effc; }
-
         /* Правая колонка (Чат) */
-        .chat-area { flex: 1; display: flex; flex-direction: column; background-color: #87a68a; background-image: radial-gradient(#749477 1px, transparent 1px); background-size: 20px 20px; position: relative; }
-        .chat-header { height: 60px; background: white; border-bottom: 1px solid #dfe1e5; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .chat-area { flex: 1; display: flex; flex-direction: column; background-color: var(--chat-bg); background-image: radial-gradient(var(--chat-dots) 1px, transparent 1px); background-size: 20px 20px; position: relative; }
+        .chat-header { height: 60px; background: var(--bg-main); border-bottom: 1px solid var(--border-color); padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
         .chat-user-clickable { display: flex; align-items: center; cursor: pointer; padding: 4px 8px; border-radius: 10px; transition: 0.15s; }
-        .chat-user-clickable:hover { background: #f4f4f5; }
-        .chat-title { font-weight: 600; font-size: 16px; color: #222; display: flex; align-items: center; gap: 6px; }
+        .chat-user-clickable:hover { background: var(--bg-secondary); }
+        .chat-title { font-weight: 600; font-size: 16px; color: var(--text-main); display: flex; align-items: center; gap: 6px; }
         .call-actions { display: flex; gap: 8px; align-items: center; }
-        .icon-btn { background: #f4f4f5; border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 17px; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
-        .icon-btn:hover { background: #e4e4e7; }
-        .mute-chat-btn { background: #f4f4f5; border: none; padding: 0 12px; height: 36px; border-radius: 18px; cursor: pointer; font-size: 13px; font-weight: 600; color: #222; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
-        .mute-chat-btn:hover { background: #e4e4e7; }
+        .icon-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 17px; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
+        .icon-btn:hover { background: var(--bg-hover); }
+        .mute-chat-btn { background: var(--bg-secondary); border: none; padding: 0 12px; height: 36px; border-radius: 18px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-main); display: flex; align-items: center; gap: 5px; transition: 0.2s; }
+        .mute-chat-btn:hover { background: var(--bg-hover); }
         .mute-chat-btn.muted { background: #ffebee; color: #d32f2f; }
 
-        /* Сообщения */
+        /* Сообщения и картинки в чате */
         .messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
-        .msg { max-width: 65%; padding: 8px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4; position: relative; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
-        .msg.in { align-self: flex-start; background: white; color: #222; border-bottom-left-radius: 4px; }
-        .msg.out { align-self: flex-end; background: #eeffde; color: #222; border-bottom-right-radius: 4px; }
-        .msg-time { font-size: 11px; color: #707579; text-align: right; margin-top: 4px; }
+        .msg { max-width: 68%; padding: 8px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; position: relative; word-wrap: break-word; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+        .msg.in { align-self: flex-start; background: var(--msg-in); color: var(--text-main); border-bottom-left-radius: 4px; }
+        .msg.out { align-self: flex-end; background: var(--msg-out); color: var(--text-main); border-bottom-right-radius: 4px; }
+        .msg-photo { max-width: 100%; max-height: 300px; border-radius: 10px; display: block; cursor: pointer; margin-bottom: 2px; }
+        .msg-time { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 4px; }
+
         /* Ввод сообщения и плашка Mute */
-        .input-area { background: white; padding: 12px 20px; display: flex; gap: 10px; align-items: center; }
-        .input-area input { flex: 1; border: none; background: #f4f4f5; padding: 12px 16px; border-radius: 20px; font-size: 15px; outline: none; }
-        .send-btn { background: #3390ec; color: white; border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; }
-        .send-btn:hover { background: #2b7cd3; }
-        .muted-notice-bar { background: #ffffff; padding: 14px 20px; text-align: center; color: #e53935; font-size: 14px; font-weight: 600; border-top: 1px solid #dfe1e5; }
+        .input-area { background: var(--bg-main); padding: 10px 16px; display: flex; gap: 10px; align-items: center; border-top: 1px solid var(--border-color); }
+        .attach-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 19px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; transition: 0.15s; }
+        .attach-btn:hover { background: var(--bg-hover); }
+        .input-area input[type="text"] { flex: 1; border: none; background: var(--bg-secondary); color: var(--text-main); padding: 12px 16px; border-radius: 20px; font-size: 15px; outline: none; }
+        .send-btn { background: var(--accent); color: white; border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        .send-btn:hover { background: var(--accent-hover); }
+        .muted-notice-bar { background: var(--bg-main); padding: 14px 20px; text-align: center; color: #e53935; font-size: 14px; font-weight: 600; border-top: 1px solid var(--border-color); }
 
         .empty-state { flex: 1; display: flex; justify-content: center; align-items: center; color: white; font-weight: 500; }
-        .empty-badge { background: rgba(0,0,0,0.3); padding: 6px 16px; border-radius: 20px; font-size: 14px; }
-
-        /* Модальные окна профиля */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.45); z-index: 90; justify-content: center; align-items: center; }
-        .profile-card { background: white; width: 365px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popIn 0.15s ease-out; }
+        .empty-badge { background: rgba(0,0,0,0.35); padding: 6px 16px; border-radius: 20px; font-size: 14px; }
+        /* Модальные окна профиля и просмотра фото */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.55); z-index: 90; justify-content: center; align-items: center; }
+        .profile-card { background: var(--bg-main); color: var(--text-main); width: 365px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.3); animation: popIn 0.15s ease-out; }
         @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        .profile-top { background: #3390ec; color: white; padding: 22px 20px; text-align: center; position: relative; }
+        .profile-top { background: var(--accent); color: white; padding: 22px 20px; text-align: center; position: relative; }
         .close-modal { position: absolute; top: 12px; right: 15px; background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; }
-        .profile-big-avatar { width: 84px; height: 84px; border-radius: 50%; background: white; color: #3390ec; font-size: 36px; font-weight: bold; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); overflow: hidden; position: relative; }
+        .profile-big-avatar { width: 84px; height: 84px; border-radius: 50%; background: white; color: var(--accent); font-size: 36px; font-weight: bold; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); overflow: hidden; position: relative; }
         .upload-photo-btn { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5); color: white; padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: inline-block; }
         .upload-photo-btn:hover { background: rgba(255,255,255,0.32); }
         .profile-title-row { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 19px; font-weight: 700; }
         .id-pill { display: inline-block; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; margin-top: 6px; }
         .profile-body { padding: 20px; max-height: 66vh; overflow-y: auto; }
-        .field-label { font-size: 12px; color: #3390ec; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
-        .field-value { font-size: 15px; color: #222; margin-bottom: 16px; word-break: break-word; }
-        .anon-mail-pill { display: inline-flex; align-items: center; gap: 6px; background: #18181b; color: #ffffff; padding: 5px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; font-family: monospace; }
-        .plus-status-card { background: #f4f8fd; border: 1px solid #d0e4fb; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
-        .plus-status-title { font-weight: 700; font-size: 14px; color: #1d4ed8; display: flex; align-items: center; gap: 6px; }
-        .plus-status-sub { font-size: 12px; color: #64748b; }
-        .profile-input { width: 100%; padding: 10px 12px; border: 1px solid #dfe1e5; border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none; }
-        .profile-input:focus { border-color: #3390ec; }
-        .save-profile-btn { width: 100%; padding: 11px; background: #3390ec; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
+        .field-label { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
+        .field-value { font-size: 15px; color: var(--text-main); margin-bottom: 16px; word-break: break-word; }
+        .anon-mail-pill { display: inline-flex; align-items: center; gap: 6px; background: #18181b; color: #ffffff; padding: 5px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; font-family: monospace; border: 1px solid rgba(255,255,255,0.15); }
+        .plus-status-card { background: var(--plus-card-bg); border: 1px solid var(--plus-card-border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+        .plus-status-title { font-weight: 700; font-size: 14px; color: var(--plus-card-text); display: flex; align-items: center; gap: 6px; }
+        .plus-status-sub { font-size: 12px; color: var(--text-muted); }
+        .profile-input { width: 100%; padding: 10px 12px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none; }
+        .profile-input:focus { border-color: var(--accent); }
+        .save-profile-btn { width: 100%; padding: 11px; background: var(--accent); color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
         .logout-link { display: block; text-align: center; margin-top: 12px; color: #e53935; font-size: 13px; cursor: pointer; background: none; border: none; width: 100%; }
 
         /* Официальная плашка подтверждения внизу профиля */
-        .verified-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid #edf0f2; display: flex; align-items: flex-start; gap: 10px; color: #707579; font-size: 13px; line-height: 1.4; text-align: left; }
+        .verified-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; align-items: flex-start; gap: 10px; color: var(--text-muted); font-size: 13px; line-height: 1.4; text-align: left; }
         .verified-footer svg { flex-shrink: 0; margin-top: 2px; }
 
         /* Карточки NFT подарков */
@@ -114,6 +156,10 @@
         .nft-title { font-weight: 700; font-size: 16px; }
         .nft-num { font-size: 12px; opacity: 0.85; font-family: monospace; margin-top: 2px; }
         .nft-tag { display: inline-block; background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 8px; font-size: 11px; margin-top: 5px; }
+
+        /* Просмотр фото на весь экран */
+        #photo-viewer-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.88); z-index: 120; justify-content: center; align-items: center; cursor: zoom-out; }
+        #photo-viewer-img { max-width: 92vw; max-height: 90vh; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
 
         /* Окно звонка */
         #call-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 100; flex-direction: column; justify-content: center; align-items: center; color: white; }
@@ -129,7 +175,7 @@
             .chat-area { display: none; width: 100%; }
             #app.chat-open .sidebar { display: none; }
             #app.chat-open .chat-area { display: flex; }
-            .back-btn { display: inline-block !important; margin-right: 10px; background: none; border: none; font-size: 20px; cursor: pointer; }
+            .back-btn { display: inline-block !important; margin-right: 10px; background: none; border: none; font-size: 20px; color: var(--text-main); cursor: pointer; }
         }
         .back-btn { display: none; }
     </style>
@@ -154,10 +200,13 @@
     <div id="app">
         <div class="sidebar">
             <div class="sidebar-header">
-                <div class="brand-title">Voicer 🔒</div>
+                <div class="brand-title">
+                    <span>Voicer 🔒</span>
+                    <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Переключить темную/светлую тему">🌙</button>
+                </div>
                 <button class="my-profile-btn" onclick="openMyProfile()">
                     <div class="mini-ava" id="my-avatar-mini">👤</div>
-                    <span id="my-name-display" style="display:flex;align-items:center;gap:4px;">Профиль</span>
+                    <span id="my-name-display" style="display:flex;align-items:center;gap:4px;overflow:hidden;">Профиль</span>
                 </button>
             </div>
             <div class="users-list" id="users-list"></div>
@@ -175,7 +224,7 @@
                         <div class="avatar" id="chat-avatar" style="width: 38px; height: 38px; font-size: 16px;"></div>
                         <div>
                             <div class="chat-title" id="chat-username"></div>
-                            <div style="font-size: 12px; color: #3390ec;" id="chat-subtitle">в сети • нажми для профиля</div>
+                            <div style="font-size: 12px; color: var(--accent);" id="chat-subtitle">в сети • нажми для профиля</div>
                         </div>
                     </div>
                     <div class="call-actions">
@@ -192,6 +241,8 @@
                 </div>
 
                 <div class="input-area" id="chat-input-area">
+                    <input type="file" id="chat-photo-input" accept="image/*" style="display: none;" onchange="sendPhotoMessage(event)">
+                    <button class="attach-btn" title="Отправить картинку из файлов" onclick="document.getElementById('chat-photo-input').click()">📎</button>
                     <input type="text" id="msg-input" placeholder="Написать сообщение..." onkeypress="if(event.key==='Enter') sendMessage()">
                     <button class="send-btn" onclick="sendMessage()">➤</button>
                 </div>
@@ -255,6 +306,11 @@
         </div>
     </div>
 
+    <!-- Просмотр картинки на весь экран -->
+    <div id="photo-viewer-modal" onclick="this.style.display='none'">
+        <img id="photo-viewer-img" src="" alt="full">
+    </div>
+
     <div id="call-modal">
         <div id="call-status-text">Звонок...</div>
         <div class="video-grid" id="video-grid">
@@ -276,6 +332,21 @@
             }
         } catch (e) { console.error(e); }
 
+        function applySavedTheme() {
+            const isDark = localStorage.getItem('voicer_dark_theme') === '1';
+            document.body.classList.toggle('dark-theme', isDark);
+            const btn = document.getElementById('theme-toggle-btn');
+            if (btn) btn.innerText = isDark ? '☀️' : '🌙';
+        }
+        applySavedTheme();
+
+        function toggleTheme() {
+            const isDark = !document.body.classList.contains('dark-theme');
+            document.body.classList.toggle('dark-theme', isDark);
+            localStorage.setItem('voicer_dark_theme', isDark ? '1' : '0');
+            document.getElementById('theme-toggle-btn').innerText = isDark ? '☀️' : '🌙';
+        }
+
         let authMode = 'login';
         let myUid = '';
         let myProfileData = { id: '', user_num: 0, username: '', email: '', bio: '', avatar: '', nft: '', is_plus: false, muted_users: [] };
@@ -285,7 +356,6 @@
         let currentCall = null;
         let localStream = null;
 
-        // Беленький значок Voicer Plus (+) справа от ника
         function getPlusBadgeHtml(isPlus, onBlueBg) {
             if (!isPlus) return '';
             const cls = onBlueBg ? 'plus-badge on-blue' : 'plus-badge';
@@ -309,7 +379,7 @@
                         </div>
                         <div class="plus-status-sub">Активная подписка</div>
                     </div>
-                    <span style="font-size:12px;font-weight:700;color:#3390ec;">ACTIVE</span>
+                    <span style="font-size:12px;font-weight:700;color:var(--accent);">ACTIVE</span>
                 </div>
             `;
         }
@@ -435,6 +505,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
+            applySavedTheme();
             if (!db) return;
             const { data } = await db.auth.getSession();
             if (data && data.session) {
@@ -596,7 +667,7 @@
         function updateMyHeaderUI() {
             document.getElementById('my-avatar-mini').innerHTML = renderAvatarContent(myProfileData.avatar, myProfileData.username);
             const plusHtml = getPlusBadgeHtml(myProfileData.is_plus, false);
-            document.getElementById('my-name-display').innerHTML = `<span>${myProfileData.username}</span>${plusHtml}`;
+            document.getElementById('my-name-display').innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${myProfileData.username}</span>${plusHtml}`;
         }
 
         function openMyProfile() {
@@ -749,6 +820,10 @@
         }
 
         function closeChatMobile() { document.getElementById('app').classList.remove('chat-open'); }
+        function openPhotoViewer(src) {
+            document.getElementById('photo-viewer-img').src = src;
+            document.getElementById('photo-viewer-modal').style.display = 'flex';
+        }
 
         function appendMessage(msg) {
             const box = document.getElementById('messages-box');
@@ -756,7 +831,15 @@
             const time = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             const div = document.createElement('div');
             div.className = 'msg ' + (isOut ? 'out' : 'in');
-            div.innerHTML = `<div>${msg.text}</div><div class="msg-time">${time}</div>`;
+
+            if (msg.text && msg.text.startsWith('data:image')) {
+                div.innerHTML = `<img src="${msg.text}" class="msg-photo" onclick="openPhotoViewer(this.src)" alt="photo"><div class="msg-time">${time}</div>`;
+            } else {
+                const safeDiv = document.createElement('div');
+                safeDiv.innerText = msg.text;
+                div.innerHTML = `${safeDiv.outerHTML}<div class="msg-time">${time}</div>`;
+            }
+
             box.appendChild(div);
             box.scrollTop = box.scrollHeight;
         }
@@ -770,6 +853,48 @@
             if (error) {
                 alert('Не удалось отправить: собеседник ограничил вам отправку сообщений.');
             }
+        }
+
+        function sendPhotoMessage(event) {
+            const file = event.target.files[0];
+            event.target.value = '';
+            if (!file || !selectedUser) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = async function() {
+                    const maxDim = 800;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+                    const { error } = await db.from('messages').insert({
+                        sender: myUid,
+                        receiver: selectedUser.id,
+                        text: compressedDataUrl
+                    });
+                    if (error) {
+                        alert('Не удалось отправить фото: собеседник ограничил вам отправку сообщений.');
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
         }
 
         async function initiateCall(withVideo) {
