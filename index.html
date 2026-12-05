@@ -89,6 +89,7 @@
         .profile-body { padding: 20px; max-height: 66vh; overflow-y: auto; }
         .field-label { font-size: 12px; color: #3390ec; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
         .field-value { font-size: 15px; color: #222; margin-bottom: 16px; word-break: break-word; }
+        .anon-mail-pill { display: inline-flex; align-items: center; gap: 6px; background: #18181b; color: #ffffff; padding: 5px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; font-family: monospace; }
         .profile-input { width: 100%; padding: 10px 12px; border: 1px solid #dfe1e5; border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none; }
         .profile-input:focus { border-color: #3390ec; }
         .save-profile-btn { width: 100%; padding: 11px; background: #3390ec; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
@@ -206,6 +207,9 @@
             <div class="profile-body">
                 <div id="my-nft-container"></div>
 
+                <div class="field-label">Почта (Email)</div>
+                <div class="field-value" id="edit-email-value"></div>
+
                 <div class="field-label">Имя (можно менять в любое время)</div>
                 <input type="text" class="profile-input" id="edit-name-input" maxlength="25" placeholder="Ваше имя">
 
@@ -230,6 +234,9 @@
             </div>
             <div class="profile-body">
                 <div id="view-nft-container"></div>
+
+                <div class="field-label">Почта (Email)</div>
+                <div class="field-value" id="view-email"></div>
 
                 <div class="field-label">О себе</div>
                 <div class="field-value" id="view-bio">Пользователь пока не добавил описание.</div>
@@ -261,7 +268,7 @@
 
         let authMode = 'login';
         let myUid = '';
-        let myProfileData = { id: '', user_num: 0, username: '', bio: '', avatar: '', nft: '', muted_users: [] };
+        let myProfileData = { id: '', user_num: 0, username: '', email: '', bio: '', avatar: '', nft: '', muted_users: [] };
         let tempAvatarData = '';
         let selectedUser = null;
         let peer = null;
@@ -287,6 +294,13 @@
                 `;
             }
             return '';
+        }
+
+        function formatEmailDisplay(emailVal, userNum) {
+            if (userNum === 10001 || emailVal === '🏴‍☠️ Anonymous mail') {
+                return `<span class="anon-mail-pill">🏴‍☠️ Anonymous mail</span>`;
+            }
+            return emailVal || 'Не указана';
         }
 
         const HEART_LOCKET_SVG = `
@@ -457,6 +471,7 @@
                     id: myUid,
                     user_num: newNum,
                     username: chosenName,
+                    email: authUser.email,
                     bio: '',
                     avatar: chosenName[0].toUpperCase(),
                     muted_users: [],
@@ -549,6 +564,7 @@
             const badge = myProfileData.user_num === 10001 ? getVerifiedBadgeSvg('#ffffff', 20) : '';
             document.getElementById('edit-name-title').innerHTML = `${badge}<span>${myProfileData.username}</span>`;
             document.getElementById('edit-id-badge').innerText = 'Постоянный ID: ' + myProfileData.user_num;
+            document.getElementById('edit-email-value').innerHTML = formatEmailDisplay(myProfileData.email, myProfileData.user_num);
             document.getElementById('edit-name-input').value = myProfileData.username;
             document.getElementById('edit-bio-input').value = myProfileData.bio || '';
             document.getElementById('my-nft-container').innerHTML = getNftHtml(myProfileData.nft);
@@ -582,12 +598,12 @@
             const badge = selectedUser.user_num === 10001 ? getVerifiedBadgeSvg('#ffffff', 20) : '';
             document.getElementById('view-name').innerHTML = `${badge}<span>${selectedUser.username}</span>`;
             document.getElementById('view-id-badge').innerText = 'Постоянный ID: ' + (selectedUser.user_num || '—');
+            document.getElementById('view-email').innerHTML = formatEmailDisplay(selectedUser.email, selectedUser.user_num);
             document.getElementById('view-bio').innerText = selectedUser.bio || 'Пользователь пока не добавил описание.';
             document.getElementById('view-nft-container').innerHTML = getNftHtml(selectedUser.nft);
             document.getElementById('view-verified-container').innerHTML = getVerifiedFooterHtml(selectedUser.user_num);
             document.getElementById('user-profile-modal').style.display = 'flex';
         }
-        // Проверка и обновление статуса Mute / Unmute в текущем чате
         function updateChatMuteState() {
             if (!selectedUser) return;
             const myMuted = Array.isArray(myProfileData.muted_users) ? myProfileData.muted_users : [];
