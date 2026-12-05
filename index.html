@@ -43,7 +43,6 @@
         .user-info { overflow: hidden; flex: 1; }
         .user-name-row { display: flex; align-items: center; gap: 5px; }
         .user-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .nft-mini-badge { font-size: 14px; }
         .user-status { font-size: 13px; color: #707579; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .user-item.active .user-status { color: #e0effc; }
 
@@ -74,15 +73,15 @@
 
         /* Модальные окна профиля */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.45); z-index: 90; justify-content: center; align-items: center; }
-        .profile-card { background: white; width: 360px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popIn 0.15s ease-out; }
+        .profile-card { background: white; width: 365px; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: popIn 0.15s ease-out; }
         @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        .profile-top { background: #3390ec; color: white; padding: 24px 20px; text-align: center; position: relative; }
+        .profile-top { background: #3390ec; color: white; padding: 22px 20px; text-align: center; position: relative; }
         .close-modal { position: absolute; top: 12px; right: 15px; background: rgba(255,255,255,0.2); border: none; color: white; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; }
         .profile-big-avatar { width: 84px; height: 84px; border-radius: 50%; background: white; color: #3390ec; font-size: 36px; font-weight: bold; display: flex; justify-content: center; align-items: center; margin: 0 auto 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.15); overflow: hidden; position: relative; }
         .upload-photo-btn { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.5); color: white; padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; margin-bottom: 8px; display: inline-block; }
         .upload-photo-btn:hover { background: rgba(255,255,255,0.32); }
         .id-pill { display: inline-block; background: rgba(0,0,0,0.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: monospace; margin-top: 4px; }
-        .profile-body { padding: 20px; max-height: 68vh; overflow-y: auto; }
+        .profile-body { padding: 20px; max-height: 66vh; overflow-y: auto; }
         .field-label { font-size: 12px; color: #3390ec; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
         .field-value { font-size: 15px; color: #222; margin-bottom: 16px; word-break: break-word; }
         .profile-input { width: 100%; padding: 10px 12px; border: 1px solid #dfe1e5; border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none; }
@@ -90,12 +89,13 @@
         .save-profile-btn { width: 100%; padding: 11px; background: #3390ec; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
         .logout-link { display: block; text-align: center; margin-top: 12px; color: #e53935; font-size: 13px; cursor: pointer; background: none; border: none; width: 100%; }
 
-        /* Карточка NFT Heart Locket #110 */
-        .nft-showcase { background: linear-gradient(135deg, #c97b36, #9e581e); border-radius: 14px; padding: 14px; color: white; display: flex; align-items: center; gap: 14px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(158, 88, 30, 0.3); }
-        .nft-art { width: 64px; height: 64px; background: rgba(255,255,255,0.12); border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+        /* Карточки NFT подарков */
+        .nft-showcase { background: linear-gradient(135deg, #c97b36, #9e581e); border-radius: 14px; padding: 12px 14px; color: white; display: flex; align-items: center; gap: 14px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(158, 88, 30, 0.25); }
+        .nft-showcase.pepe-card { background: linear-gradient(135deg, #27272a, #18181b); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); border: 1px solid rgba(255,255,255,0.1); }
+        .nft-art { width: 64px; height: 64px; background: rgba(255,255,255,0.1); border-radius: 12px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
         .nft-title { font-weight: 700; font-size: 16px; }
-        .nft-num { font-size: 13px; opacity: 0.85; font-family: monospace; margin-top: 2px; }
-        .nft-tag { display: inline-block; background: rgba(0,0,0,0.25); padding: 2px 8px; border-radius: 8px; font-size: 11px; margin-top: 6px; }
+        .nft-num { font-size: 12px; opacity: 0.85; font-family: monospace; margin-top: 2px; }
+        .nft-tag { display: inline-block; background: rgba(255,255,255,0.15); padding: 2px 8px; border-radius: 8px; font-size: 11px; margin-top: 5px; }
 
         /* Окно звонка */
         #call-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); z-index: 100; flex-direction: column; justify-content: center; align-items: center; color: white; }
@@ -264,36 +264,78 @@
                 <circle cx="50" cy="50" r="9" fill="#ff3b8d" stroke="#222" stroke-width="2"/>
                 <circle cx="47" cy="47" r="2.5" fill="#fff"/>
                 <circle cx="26" cy="48" r="4" fill="#a855f7" stroke="#222" stroke-width="2"/>
-                <circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#222" stroke-width="2"/>
+                <circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#22c55e" stroke-width="2"/>
                 <circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/>
             </svg>
         `;
 
-        // Отрисовка либо загруженного фото, либо первой буквы имени
+        const PLUSH_PEPE_SVG = `
+            <svg viewBox="0 0 100 100" width="56" height="56">
+                <defs>
+                    <linearGradient id="pepeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#3b82f6"/>
+                        <stop offset="45%" stop-color="#ec4899"/>
+                        <stop offset="80%" stop-color="#f97316"/>
+                        <stop offset="100%" stop-color="#eab308"/>
+                    </linearGradient>
+                </defs>
+                <ellipse cx="28" cy="78" rx="9" ry="7" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/>
+                <path d="M62 76 L76 64 L82 70 L68 84 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M30 40 C26 55 26 78 48 82 C68 84 68 58 60 40 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/>
+                <ellipse cx="45" cy="30" rx="18" ry="14" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/>
+                <ellipse cx="46" cy="35" rx="15" ry="5" fill="#38bdf8" stroke="#111" stroke-width="2"/>
+                <line x1="33" y1="35" x2="59" y2="35" stroke="#111" stroke-width="1.5"/>
+                <circle cx="38" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/>
+                <circle cx="36" cy="16" r="1.5" fill="#fff"/><circle cx="40" cy="16" r="1.5" fill="#fff"/>
+                <circle cx="36" cy="20" r="1.5" fill="#fff"/><circle cx="40" cy="20" r="1.5" fill="#fff"/>
+                <circle cx="53" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/>
+                <circle cx="51" cy="16" r="1.5" fill="#fff"/><circle cx="55" cy="16" r="1.5" fill="#fff"/>
+                <circle cx="51" cy="20" r="1.5" fill="#fff"/><circle cx="55" cy="20" r="1.5" fill="#fff"/>
+                <path d="M48 73 C36 64 33 54 38 49 C42 45 46 48 48 52 C50 48 54 45 58 49 C63 54 60 64 48 73 Z" fill="#ffffff"/>
+                <path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="url(#pepeGrad)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="45" cy="12" r="1.5" fill="#fff"/>
+                <circle cx="38" cy="54" r="1.5" fill="#fde047"/>
+            </svg>
+        `;
+
         function renderAvatarContent(avatarVal, username) {
             if (avatarVal && avatarVal.startsWith('data:image')) {
                 return `<img src="${avatarVal}" alt="ava">`;
             }
-            const letter = (avatarVal || (username ? username[0] : '?')).toUpperCase();
-            return letter;
+            return (avatarVal || (username ? username[0] : '?')).toUpperCase();
         }
 
         function getNftHtml(nftCode) {
-            if (nftCode === 'heart_locket_110') {
-                return `
+            if (!nftCode) return '';
+            const items = nftCode.split(',');
+            let html = '';
+            if (items.includes('heart_locket_110')) {
+                html += `
                     <div class="nft-showcase">
                         <div class="nft-art">${HEART_LOCKET_SVG}</div>
                         <div>
                             <div class="nft-title">Heart Locket</div>
-                            <div class="nft-num">#110 • Защищен сервером</div>
+                            <div class="nft-num">Collectible #110</div>
                             <div class="nft-tag">Коллекционный NFT</div>
                         </div>
                     </div>
                 `;
             }
-            return '';
+            if (items.includes('plush_pepe_2658')) {
+                html += `
+                    <div class="nft-showcase pepe-card">
+                        <div class="nft-art">${PLUSH_PEPE_SVG}</div>
+                        <div>
+                            <div class="nft-title">Plush Pepe</div>
+                            <div class="nft-num">Collectible #2658</div>
+                            <div class="nft-tag">Коллекционный NFT</div>
+                        </div>
+                    </div>
+                `;
+            }
+            return html;
         }
-
         function switchAuthMode(mode) {
             authMode = mode;
             document.getElementById('tab-login').classList.toggle('active', mode === 'login');
@@ -423,7 +465,6 @@
                 })
                 .subscribe();
         }
-        // Сжатие и загрузка фото из файлов на аватарку
         function handleAvatarFile(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -433,12 +474,11 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const size = 200; // Сжимаем до 200x200 для быстрой загрузки
+                    const size = 200;
                     canvas.width = size;
                     canvas.height = size;
                     const ctx = canvas.getContext('2d');
 
-                    // Обрезаем по центру в квадрат
                     const minSide = Math.min(img.width, img.height);
                     const sx = (img.width - minSide) / 2;
                     const sy = (img.height - minSide) / 2;
@@ -454,7 +494,7 @@
 
         function updateMyHeaderUI() {
             document.getElementById('my-avatar-mini').innerHTML = renderAvatarContent(myProfileData.avatar, myProfileData.username);
-            document.getElementById('my-name-display').innerText = myProfileData.username + (myProfileData.nft ? ' 💖' : '');
+            document.getElementById('my-name-display').innerText = myProfileData.username;
         }
 
         function openMyProfile() {
@@ -508,20 +548,18 @@
                 if (selectedUser && selectedUser.id === u.id) {
                     selectedUser = u;
                     document.getElementById('chat-avatar').innerHTML = renderAvatarContent(u.avatar, u.username);
-                    document.getElementById('chat-username').innerHTML = u.username + (u.nft ? ' <span title="Heart Locket #110">💖</span>' : '');
+                    document.getElementById('chat-username').innerText = u.username;
                 }
                 const div = document.createElement('div');
                 div.className = 'user-item' + (selectedUser && selectedUser.id === u.id ? ' active' : '');
                 div.onclick = () => selectChat(u);
                 const avaHtml = renderAvatarContent(u.avatar, u.username);
-                const badge = u.nft ? '<span class="nft-mini-badge" title="Heart Locket #110">💖</span>' : '';
                 const subtext = u.bio ? u.bio : `ID: ${u.user_num || '—'}`;
                 div.innerHTML = `
                     <div class="avatar">${avaHtml}</div>
                     <div class="user-info">
                         <div class="user-name-row">
                             <span class="user-name">${u.username}</span>
-                            ${badge}
                         </div>
                         <div class="user-status">${subtext}</div>
                     </div>
@@ -535,7 +573,7 @@
             document.getElementById('app').classList.add('chat-open');
             document.getElementById('empty-state').style.display = 'none';
             document.getElementById('active-chat').style.display = 'flex';
-            document.getElementById('chat-username').innerHTML = user.username + (user.nft ? ' <span title="Heart Locket #110">💖</span>' : '');
+            document.getElementById('chat-username').innerText = user.username;
             document.getElementById('chat-avatar').innerHTML = renderAvatarContent(user.avatar, user.username);
             loadUsers();
 
