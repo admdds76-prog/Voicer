@@ -29,10 +29,15 @@
         .sidebar { width: 320px; border-right: 1px solid #dfe1e5; display: flex; flex-direction: column; background: #ffffff; }
         .sidebar-header { padding: 14px 15px; border-bottom: 1px solid #dfe1e5; display: flex; justify-content: space-between; align-items: center; }
         .brand-title { font-weight: 700; color: #3390ec; font-size: 18px; }
-        .my-profile-btn { background: #f4f4f5; border: none; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #222; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .my-profile-btn { background: #f4f4f5; border: none; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 13px; font-weight: 600; color: #222; cursor: pointer; display: flex; align-items: center; gap: 6px; }
         .my-profile-btn:hover { background: #e4e4e7; }
         .mini-ava { width: 26px; height: 26px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-size: 13px; font-weight: bold; overflow: hidden; flex-shrink: 0; }
         .mini-ava img, .avatar img, .profile-big-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Белый бейдж Voicer Plus (+) */
+        .plus-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #3390ec; flex-shrink: 0; vertical-align: middle; }
+        .plus-badge.on-blue { background: rgba(255, 255, 255, 0.25); }
+        .user-item.active .plus-badge { background: rgba(255, 255, 255, 0.28); }
 
         .users-list { flex: 1; overflow-y: auto; }
         .user-item { display: flex; align-items: center; padding: 12px 15px; cursor: pointer; transition: background 0.15s; }
@@ -51,7 +56,7 @@
         .chat-header { height: 60px; background: white; border-bottom: 1px solid #dfe1e5; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
         .chat-user-clickable { display: flex; align-items: center; cursor: pointer; padding: 4px 8px; border-radius: 10px; transition: 0.15s; }
         .chat-user-clickable:hover { background: #f4f4f5; }
-        .chat-title { font-weight: 600; font-size: 16px; color: #222; display: flex; align-items: center; gap: 5px; }
+        .chat-title { font-weight: 600; font-size: 16px; color: #222; display: flex; align-items: center; gap: 6px; }
         .call-actions { display: flex; gap: 8px; align-items: center; }
         .icon-btn { background: #f4f4f5; border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 17px; display: flex; justify-content: center; align-items: center; transition: 0.2s; }
         .icon-btn:hover { background: #e4e4e7; }
@@ -90,6 +95,9 @@
         .field-label { font-size: 12px; color: #3390ec; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; }
         .field-value { font-size: 15px; color: #222; margin-bottom: 16px; word-break: break-word; }
         .anon-mail-pill { display: inline-flex; align-items: center; gap: 6px; background: #18181b; color: #ffffff; padding: 5px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; font-family: monospace; }
+        .plus-status-card { background: #f4f8fd; border: 1px solid #d0e4fb; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+        .plus-status-title { font-weight: 700; font-size: 14px; color: #1d4ed8; display: flex; align-items: center; gap: 6px; }
+        .plus-status-sub { font-size: 12px; color: #64748b; }
         .profile-input { width: 100%; padding: 10px 12px; border: 1px solid #dfe1e5; border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none; }
         .profile-input:focus { border-color: #3390ec; }
         .save-profile-btn { width: 100%; padding: 11px; background: #3390ec; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
@@ -149,7 +157,7 @@
                 <div class="brand-title">Voicer 🔒</div>
                 <button class="my-profile-btn" onclick="openMyProfile()">
                     <div class="mini-ava" id="my-avatar-mini">👤</div>
-                    <span id="my-name-display">Профиль</span>
+                    <span id="my-name-display" style="display:flex;align-items:center;gap:4px;">Профиль</span>
                 </button>
             </div>
             <div class="users-list" id="users-list"></div>
@@ -205,6 +213,7 @@
                 <div class="id-pill" id="edit-id-badge"></div>
             </div>
             <div class="profile-body">
+                <div id="my-plus-banner"></div>
                 <div id="my-nft-container"></div>
 
                 <div class="field-label">Почта (Email)</div>
@@ -233,6 +242,7 @@
                 <div class="id-pill" id="view-id-badge"></div>
             </div>
             <div class="profile-body">
+                <div id="view-plus-banner"></div>
                 <div id="view-nft-container"></div>
 
                 <div class="field-label">Почта (Email)</div>
@@ -268,12 +278,41 @@
 
         let authMode = 'login';
         let myUid = '';
-        let myProfileData = { id: '', user_num: 0, username: '', email: '', bio: '', avatar: '', nft: '', muted_users: [] };
+        let myProfileData = { id: '', user_num: 0, username: '', email: '', bio: '', avatar: '', nft: '', is_plus: false, muted_users: [] };
         let tempAvatarData = '';
         let selectedUser = null;
         let peer = null;
         let currentCall = null;
         let localStream = null;
+
+        // Беленький значок Voicer Plus (+) справа от ника
+        function getPlusBadgeHtml(isPlus, onBlueBg) {
+            if (!isPlus) return '';
+            const cls = onBlueBg ? 'plus-badge on-blue' : 'plus-badge';
+            return `
+                <span class="${cls}" title="Подписка Voicer Plus">
+                    <svg viewBox="0 0 16 16" width="11" height="11">
+                        <path d="M8 2.5V13.5M2.5 8H13.5" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+                    </svg>
+                </span>
+            `;
+        }
+
+        function getPlusBannerHtml(isPlus) {
+            if (!isPlus) return '';
+            return `
+                <div class="plus-status-card">
+                    <div>
+                        <div class="plus-status-title">
+                            ${getPlusBadgeHtml(true, false)}
+                            <span>Voicer Plus</span>
+                        </div>
+                        <div class="plus-status-sub">Активная подписка</div>
+                    </div>
+                    <span style="font-size:12px;font-weight:700;color:#3390ec;">ACTIVE</span>
+                </div>
+            `;
+        }
 
         function getVerifiedBadgeSvg(color, size) {
             return `
@@ -514,6 +553,7 @@
                     if (payload.new && payload.new.id === myUid) {
                         myProfileData = payload.new;
                         if (!Array.isArray(myProfileData.muted_users)) myProfileData.muted_users = [];
+                        updateMyHeaderUI();
                         updateChatMuteState();
                     }
                     loadUsers();
@@ -555,15 +595,18 @@
 
         function updateMyHeaderUI() {
             document.getElementById('my-avatar-mini').innerHTML = renderAvatarContent(myProfileData.avatar, myProfileData.username);
-            document.getElementById('my-name-display').innerText = myProfileData.username;
+            const plusHtml = getPlusBadgeHtml(myProfileData.is_plus, false);
+            document.getElementById('my-name-display').innerHTML = `<span>${myProfileData.username}</span>${plusHtml}`;
         }
 
         function openMyProfile() {
             tempAvatarData = myProfileData.avatar || '';
             document.getElementById('edit-avatar-preview').innerHTML = renderAvatarContent(myProfileData.avatar, myProfileData.username);
-            const badge = myProfileData.user_num === 10001 ? getVerifiedBadgeSvg('#ffffff', 20) : '';
-            document.getElementById('edit-name-title').innerHTML = `${badge}<span>${myProfileData.username}</span>`;
+            const verBadge = myProfileData.user_num === 10001 ? getVerifiedBadgeSvg('#ffffff', 20) : '';
+            const plusBadge = getPlusBadgeHtml(myProfileData.is_plus, true);
+            document.getElementById('edit-name-title').innerHTML = `${verBadge}<span>${myProfileData.username}</span>${plusBadge}`;
             document.getElementById('edit-id-badge').innerText = 'Постоянный ID: ' + myProfileData.user_num;
+            document.getElementById('my-plus-banner').innerHTML = getPlusBannerHtml(myProfileData.is_plus);
             document.getElementById('edit-email-value').innerHTML = formatEmailDisplay(myProfileData.email, myProfileData.user_num);
             document.getElementById('edit-name-input').value = myProfileData.username;
             document.getElementById('edit-bio-input').value = myProfileData.bio || '';
@@ -595,9 +638,11 @@
         function openUserProfile() {
             if (!selectedUser) return;
             document.getElementById('view-avatar').innerHTML = renderAvatarContent(selectedUser.avatar, selectedUser.username);
-            const badge = selectedUser.user_num === 10001 ? getVerifiedBadgeSvg('#ffffff', 20) : '';
-            document.getElementById('view-name').innerHTML = `${badge}<span>${selectedUser.username}</span>`;
+            const verBadge = selectedUser.user_num === 10001 ? getVerifiedBadgeSvg('#ffffff', 20) : '';
+            const plusBadge = getPlusBadgeHtml(selectedUser.is_plus, true);
+            document.getElementById('view-name').innerHTML = `${verBadge}<span>${selectedUser.username}</span>${plusBadge}`;
             document.getElementById('view-id-badge').innerText = 'Постоянный ID: ' + (selectedUser.user_num || '—');
+            document.getElementById('view-plus-banner').innerHTML = getPlusBannerHtml(selectedUser.is_plus);
             document.getElementById('view-email').innerHTML = formatEmailDisplay(selectedUser.email, selectedUser.user_num);
             document.getElementById('view-bio').innerText = selectedUser.bio || 'Пользователь пока не добавил описание.';
             document.getElementById('view-nft-container').innerHTML = getNftHtml(selectedUser.nft);
@@ -657,13 +702,14 @@
                 if (selectedUser && selectedUser.id === u.id) {
                     selectedUser = u;
                     document.getElementById('chat-avatar').innerHTML = renderAvatarContent(u.avatar, u.username);
-                    document.getElementById('chat-username').innerText = u.username;
+                    document.getElementById('chat-username').innerHTML = `<span>${u.username}</span>${getPlusBadgeHtml(u.is_plus, false)}`;
                     updateChatMuteState();
                 }
                 const div = document.createElement('div');
                 div.className = 'user-item' + (selectedUser && selectedUser.id === u.id ? ' active' : '');
                 div.onclick = () => selectChat(u);
                 const avaHtml = renderAvatarContent(u.avatar, u.username);
+                const plusHtml = getPlusBadgeHtml(u.is_plus, false);
                 const isMuted = myMuted.includes(u.id);
                 const muteMark = isMuted ? ' 🔇' : '';
                 const subtext = isMuted ? 'В режиме Mute (не может писать)' : (u.bio ? u.bio : `ID: ${u.user_num || '—'}`);
@@ -672,6 +718,7 @@
                     <div class="user-info">
                         <div class="user-name-row">
                             <span class="user-name">${u.username}${muteMark}</span>
+                            ${plusHtml}
                         </div>
                         <div class="user-status">${subtext}</div>
                     </div>
@@ -685,7 +732,7 @@
             document.getElementById('app').classList.add('chat-open');
             document.getElementById('empty-state').style.display = 'none';
             document.getElementById('active-chat').style.display = 'flex';
-            document.getElementById('chat-username').innerText = user.username;
+            document.getElementById('chat-username').innerHTML = `<span>${user.username}</span>${getPlusBadgeHtml(user.is_plus, false)}`;
             document.getElementById('chat-avatar').innerHTML = renderAvatarContent(user.avatar, user.username);
             updateChatMuteState();
             loadUsers();
