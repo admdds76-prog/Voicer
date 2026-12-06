@@ -1965,7 +1965,7 @@
             const targetLang = /[а-яА-ЯёЁ]/.test(rawText) ? 'en' : 'ru';
 
             try {
-                const { data, error } = await db.functions.invoke('translate-message', {
+                const { data, error } = await db.functions.invoke('translate', {
                     body: { messageId: msgId, text: rawText, targetLang }
                 });
 
