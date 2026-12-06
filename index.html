@@ -538,29 +538,76 @@
         let unreadBackgroundCount = 0;
         let usersCacheById = {};
         let ringtoneInterval = null;
+        let swRegistration = null;
+        let lastNotifiedMsgId = null;
+
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').then((reg) => {
+                swRegistration = reg;
+            }).catch((err) => console.warn('SW error:', err));
+        }
 
         function updateNotifButtonUI() {
             const btn = document.getElementById('notif-toggle-btn');
             if (!btn) return;
-            btn.classList.toggle('notif-muted', !notificationsEnabled);
-            btn.innerHTML = notificationsEnabled ? ICON_BELL_ON : ICON_BELL_OFF;
-            btn.title = notificationsEnabled ? 'Уведомления и звук включены (нажмите, чтобы выключить)' : 'Уведомления и звук выключены (нажмите, чтобы включить)';
+            const blocked = ('Notification' in window && Notification.permission === 'denied');
+            btn.classList.toggle('notif-muted', !notificationsEnabled || blocked);
+            btn.innerHTML = (notificationsEnabled && !blocked) ? ICON_BELL_ON : ICON_BELL_OFF;
         }
         updateNotifButtonUI();
 
         async function toggleNotificationsSetting() {
+            if (!('Notification' in window)) {
+                return alert('Ваш браузер не поддерживает системные уведомления.');
+            }
+            if (Notification.permission === 'denied') {
+                return alert('Уведомления заблокированы в настройках браузера! Нажмите на значок замка/настроек слева от адресной строки -> Разрешения -> Уведомления -> Разрешить.');
+            }
+            if (Notification.permission === 'default') {
+                const perm = await Notification.requestPermission();
+                updateNotifButtonUI();
+                if (perm !== 'granted') {
+                    return alert('Вы не дали разрешение на уведомления. Нажмите на колокольчик ещё раз и выберите «Разрешить».');
+                }
+                notificationsEnabled = true;
+                localStorage.setItem('voicer_notif_on', '1');
+                updateNotifButtonUI();
+                playMessageBeep();
+                showSystemAndroidNotification('Voicer', 'Системные уведомления на Android подключены!', 'voicer-test');
+                return;
+            }
+
             notificationsEnabled = !notificationsEnabled;
             localStorage.setItem('voicer_notif_on', notificationsEnabled ? '1' : '0');
             updateNotifButtonUI();
             if (notificationsEnabled) {
                 playMessageBeep();
-                if ('Notification' in window && Notification.permission === 'default') {
-                    await Notification.requestPermission();
-                }
                 showToastBanner(null, 'Voicer', 'Уведомления и звук включены');
             } else {
                 showToastBanner(null, 'Voicer', 'Звук уведомлений выключен');
             }
+        }
+
+        async function showSystemAndroidNotification(title, bodyText, tagName) {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            const options = {
+                body: bodyText,
+                tag: tagName || 'voicer-msg',
+                renotify: true,
+                vibrate:,
+                data: { url: window.location.href }
+            };
+            try {
+                const reg = swRegistration || (navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null);
+                if (reg && reg.showNotification) {
+                    await reg.showNotification(title, options);
+                    return;
+                }
+            } catch (e) {}
+            try {
+                const n = new Notification(title, options);
+                n.onclick = () => { window.focus(); n.close(); };
+            } catch (e) {}
         }
 
         function playMessageBeep() {
@@ -588,6 +635,7 @@
             if (!notificationsEnabled) return;
             const ringOnce = () => {
                 try {
+                    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
                     const AudioCtx = window.AudioContext || window.webkitAudioContext;
                     if (!AudioCtx) return;
                     const ctx = new AudioCtx();
@@ -649,8 +697,11 @@
             }, 4000);
         }
 
-        function triggerIncomingNotification(senderUser, previewText, isCall) {
+        function triggerIncomingNotification(senderUser, previewText, isCall, msgId) {
             if (!notificationsEnabled) return;
+            if (msgId && lastNotifiedMsgId === msgId) return;
+            if (msgId) lastNotifiedMsgId = msgId;
+
             const senderName = senderUser ? senderUser.username : 'Voicer';
 
             if (!isCall) {
@@ -661,22 +712,14 @@
                 }
             }
 
-            if (document.hidden) {
+            if (document.hidden || isCall) {
                 unreadBackgroundCount++;
                 document.title = `(${unreadBackgroundCount}) Voicer`;
-                if ('Notification' in window && Notification.permission === 'granted') {
-                    try {
-                        const sysNotif = new Notification(isCall ? `Входящий звонок: ${senderName}` : senderName, {
-                            body: previewText,
-                            tag: 'voicer-msg-' + (senderUser ? senderUser.id : 'general')
-                        });
-                        sysNotif.onclick = () => {
-                            window.focus();
-                            if (senderUser) selectChat(senderUser);
-                            sysNotif.close();
-                        };
-                    } catch (e) {}
-                }
+                showSystemAndroidNotification(
+                    isCall ? `Входящий звонок: ${senderName}` : senderName,
+                    previewText,
+                    'voicer-' + (senderUser ? senderUser.id : 'call')
+                );
             }
         }
         let snowAnimId = null;
@@ -1111,10 +1154,6 @@
             await refreshActiveDialogs();
             loadUsers();
 
-            if (notificationsEnabled && 'Notification' in window && Notification.permission === 'default') {
-                Notification.requestPermission().catch(() => {});
-            }
-
             const pingPresence = async () => {
                 if (!db || !myUid || document.hidden) return;
                 await db.from('users').update({ online_at: new Date().toISOString() }).eq('id', myUid);
@@ -1132,6 +1171,34 @@
                 updateChatHeaderSubtitle();
             }, 15000);
 
+            setInterval(async () => {
+                if (!db || !myUid) return;
+                const { data: latestIncoming } = await db.from('messages')
+                    .select('*')
+                    .eq('receiver', myUid)
+                    .eq('is_read', false)
+                    .order('created_at', { ascending: false })
+                    .limit(1);
+                if (latestIncoming && latestIncoming.length > 0) {
+                    const m = latestIncoming[0];
+                    if (lastNotifiedMsgId !== m.id) {
+                        let senderUser = usersCacheById[m.sender];
+                        if (!senderUser) {
+                            const { data: sData } = await db.from('users').select('*').eq('id', m.sender).maybeSingle();
+                            if (sData) {
+                                senderUser = sData;
+                                usersCacheById[m.sender] = sData;
+                            }
+                        }
+                        let preview = m.text || 'Новое сообщение';
+                        if (preview.startsWith('data:image')) preview = 'Фотография';
+                        else if (preview.startsWith('data:audio')) preview = 'Голосовое сообщение';
+                        updateLastMessageCache(m);
+                        loadUsers();
+                        triggerIncomingNotification(senderUser, preview, false, m.id);
+                    }
+                }
+            }, 6000);
             if (window.Peer) {
                 peer = new Peer();
                 peer.on('open', async (peerId) => {
@@ -1151,7 +1218,7 @@
                     window.incomingCallObj = call;
                     window.incomingIsVideo = isVideo;
                     startRingtone();
-                    triggerIncomingNotification({ username: callerName, avatar: callerName[0] }, isVideo ? 'Входящий видеозвонок' : 'Входящий аудиозвонок', true);
+                    triggerIncomingNotification({ username: callerName, avatar: callerName[0] }, isVideo ? 'Входящий видеозвонок' : 'Входящий аудиозвонок', true, 'call_' + Date.now());
                 });
             }
 
@@ -1194,7 +1261,7 @@
                         let preview = msg.text || 'Новое сообщение';
                         if (preview.startsWith('data:image')) preview = 'Фотография';
                         else if (preview.startsWith('data:audio')) preview = 'Голосовое сообщение';
-                        triggerIncomingNotification(senderUser, preview, false);
+                        triggerIncomingNotification(senderUser, preview, false, msg.id);
                     }
                     if (selectedUser && ((msg.sender === myUid && msg.receiver === selectedUser.id) || (msg.sender === selectedUser.id && msg.receiver === myUid))) {
                         appendMessage(msg);
