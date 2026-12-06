@@ -51,6 +51,15 @@
         
         #snow-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 95; display: none; }
 
+        .toast-container { position: fixed; top: 14px; right: 14px; z-index: 200; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 340px; width: calc(100vw - 28px); }
+        .toast-banner { pointer-events: auto; background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 14px; padding: 10px 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.22); display: flex; align-items: center; gap: 11px; cursor: pointer; animation: toastSlideIn 0.22s ease-out; transition: opacity 0.2s, transform 0.2s; }
+        .toast-banner:hover { background: var(--bg-secondary); }
+        @keyframes toastSlideIn { from { transform: translateY(-18px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .toast-ava { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex-shrink: 0; overflow: hidden; }
+        .toast-ava img { width: 100%; height: 100%; object-fit: cover; }
+        .toast-body { flex: 1; min-width: 0; }
+        .toast-title { font-size: 14px; font-weight: 700; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .toast-text { font-size: 13px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
         #login-screen { background: var(--bg-main); padding: 36px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); text-align: center; width: 370px; max-width: 92vw; z-index: 10; }
         #login-screen h2 { color: var(--accent); margin-bottom: 6px; font-size: 28px; }
         #login-screen p { color: var(--text-muted); font-size: 14px; margin-bottom: 18px; }
@@ -72,9 +81,10 @@
         .sidebar { width: 320px; height: 100%; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; background: var(--bg-main); }
         .sidebar-header { padding: 12px 14px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-shrink: 0; }
         .brand-title { font-weight: 700; color: var(--accent); font-size: 17px; display: flex; align-items: center; gap: 6px; }
-        .theme-toggle-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+        .theme-toggle-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.15s; flex-shrink: 0; }
         .theme-toggle-btn:hover { background: var(--bg-hover); }
-        .my-profile-btn { background: var(--bg-secondary); border: none; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 6px; max-width: 165px; }
+        .theme-toggle-btn.notif-muted { color: #e53935; }
+        .my-profile-btn { background: var(--bg-secondary); border: none; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 6px; max-width: 150px; }
         .my-profile-btn:hover { background: var(--bg-hover); }
         .mini-ava { width: 26px; height: 26px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-size: 13px; font-weight: bold; overflow: hidden; flex-shrink: 0; }
         .mini-ava img, .avatar img, .profile-big-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -126,7 +136,6 @@
         .msg.out { align-self: flex-end; background: var(--msg-out); color: var(--text-main); border-bottom-right-radius: 4px; }
         .msg-photo { max-width: 100%; max-height: 280px; border-radius: 10px; display: block; cursor: pointer; margin-bottom: 2px; }
 
-        /* Плеер голосовых сообщений */
         .voice-msg-box { display: flex; align-items: center; gap: 10px; min-width: 195px; padding: 2px 0; }
         .voice-play-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--accent); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: 0.15s; }
         .voice-play-btn:hover { background: var(--accent-hover); }
@@ -260,6 +269,7 @@
 </head>
 <body>
     <canvas id="snow-canvas"></canvas>
+    <div class="toast-container" id="toast-container"></div>
     <div id="login-screen">
         <h2>Voicer</h2>
         <p>Защищенный мессенджер и звонки</p>
@@ -298,6 +308,9 @@
                     <span>Voicer</span>
                     <button class="theme-toggle-btn" id="theme-toggle-btn" onclick="toggleTheme()" title="Переключить темную/светлую тему">
                         <svg class="ui-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                    <button class="theme-toggle-btn" id="notif-toggle-btn" onclick="toggleNotificationsSetting()" title="Уведомления и звук">
+                        <svg class="ui-svg" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                     </button>
                 </div>
                 <button class="my-profile-btn" onclick="openMyProfile()">
@@ -494,6 +507,8 @@
 
         const ICON_MOON = `<svg class="ui-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
         const ICON_SUN = `<svg class="ui-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+        const ICON_BELL_ON = `<svg class="ui-svg" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`;
+        const ICON_BELL_OFF = `<svg class="ui-svg" viewBox="0 0 24 24"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
         const ICON_SNOW = `<svg class="ui-svg-sm" viewBox="0 0 24 24"><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/><path d="M20 16l-4-4 4-4"/><path d="M4 8l4 4-4 4"/><path d="M16 4l-4 4-4-4"/><path d="M8 20l4-4 4 4"/></svg>`;
         const ICON_LOCK = `<svg class="ui-svg-sm" style="width:12px;height:12px;" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
         const ICON_PIN_SM = `<svg class="ui-svg-sm" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
@@ -519,7 +534,151 @@
             localStorage.setItem('voicer_dark_theme', isDark ? '1' : '0');
             document.getElementById('theme-toggle-btn').innerHTML = isDark ? ICON_SUN : ICON_MOON;
         }
+        let notificationsEnabled = localStorage.getItem('voicer_notif_on') !== '0';
+        let unreadBackgroundCount = 0;
+        let usersCacheById = {};
+        let ringtoneInterval = null;
 
+        function updateNotifButtonUI() {
+            const btn = document.getElementById('notif-toggle-btn');
+            if (!btn) return;
+            btn.classList.toggle('notif-muted', !notificationsEnabled);
+            btn.innerHTML = notificationsEnabled ? ICON_BELL_ON : ICON_BELL_OFF;
+            btn.title = notificationsEnabled ? 'Уведомления и звук включены (нажмите, чтобы выключить)' : 'Уведомления и звук выключены (нажмите, чтобы включить)';
+        }
+        updateNotifButtonUI();
+
+        async function toggleNotificationsSetting() {
+            notificationsEnabled = !notificationsEnabled;
+            localStorage.setItem('voicer_notif_on', notificationsEnabled ? '1' : '0');
+            updateNotifButtonUI();
+            if (notificationsEnabled) {
+                playMessageBeep();
+                if ('Notification' in window && Notification.permission === 'default') {
+                    await Notification.requestPermission();
+                }
+                showToastBanner(null, 'Voicer', 'Уведомления и звук включены');
+            } else {
+                showToastBanner(null, 'Voicer', 'Звук уведомлений выключен');
+            }
+        }
+
+        function playMessageBeep() {
+            if (!notificationsEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.09);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.19);
+            } catch (e) {}
+        }
+
+        function startRingtone() {
+            stopRingtone();
+            if (!notificationsEnabled) return;
+            const ringOnce = () => {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(659.25, ctx.currentTime);
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime + 0.18);
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.42);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.44);
+                } catch (e) {}
+            };
+            ringOnce();
+            ringtoneInterval = setInterval(ringOnce, 1800);
+        }
+
+        function stopRingtone() {
+            if (ringtoneInterval) {
+                clearInterval(ringtoneInterval);
+                ringtoneInterval = null;
+            }
+        }
+
+        function showToastBanner(senderUser, title, text) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const banner = document.createElement('div');
+            banner.className = 'toast-banner';
+            const avaContent = senderUser ? renderAvatarContent(senderUser.avatar, senderUser.username) : 'V';
+
+            const bodyDiv = document.createElement('div');
+            bodyDiv.className = 'toast-body';
+            const titleDiv = document.createElement('div');
+            titleDiv.className = 'toast-title';
+            titleDiv.innerText = title;
+            const textDiv = document.createElement('div');
+            textDiv.className = 'toast-text';
+            textDiv.innerText = text;
+            bodyDiv.appendChild(titleDiv);
+            bodyDiv.appendChild(textDiv);
+
+            banner.innerHTML = `<div class="toast-ava">${avaContent}</div>`;
+            banner.appendChild(bodyDiv);
+
+            banner.onclick = () => {
+                banner.remove();
+                if (senderUser) selectChat(senderUser);
+            };
+
+            container.appendChild(banner);
+            setTimeout(() => {
+                banner.style.opacity = '0';
+                banner.style.transform = 'translateY(-10px)';
+                setTimeout(() => banner.remove(), 220);
+            }, 4000);
+        }
+
+        function triggerIncomingNotification(senderUser, previewText, isCall) {
+            if (!notificationsEnabled) return;
+            const senderName = senderUser ? senderUser.username : 'Voicer';
+
+            if (!isCall) {
+                playMessageBeep();
+                const isSameChatOpen = selectedUser && senderUser && selectedUser.id === senderUser.id && !document.hidden;
+                if (!isSameChatOpen) {
+                    showToastBanner(senderUser, senderName, previewText);
+                }
+            }
+
+            if (document.hidden) {
+                unreadBackgroundCount++;
+                document.title = `(${unreadBackgroundCount}) Voicer`;
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    try {
+                        const sysNotif = new Notification(isCall ? `Входящий звонок: ${senderName}` : senderName, {
+                            body: previewText,
+                            tag: 'voicer-msg-' + (senderUser ? senderUser.id : 'general')
+                        });
+                        sysNotif.onclick = () => {
+                            window.focus();
+                            if (senderUser) selectChat(senderUser);
+                            sysNotif.close();
+                        };
+                    } catch (e) {}
+                }
+            }
+        }
         let snowAnimId = null;
         let snowflakes = [];
 
@@ -688,7 +847,7 @@
             return emailVal || 'Не указана';
         }
 
-        const HEART_LOCKET_SVG = `<svg viewBox="0 0 100 100" width="54" height="54"><path d="M35 22 L40 12 L50 18 L60 12 L65 22 Z" fill="#ffd700" stroke="#222" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="50" cy="15" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="60" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="#ff3b8d" stroke="#ffd700" stroke-width="6"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="none" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="14" fill="#ffd700" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="9" fill="#ff3b8d" stroke="#222" stroke-width="2"/><circle cx="47" cy="47" r="2.5" fill="#fff"/><circle cx="26" cy="48" r="4" fill="#a855f7" stroke="#222" stroke-width="2"/><circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#222" stroke-width="2"/><circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/></svg>`;
+        const HEART_LOCKET_SVG = `<svg viewBox="0 0 100 100" width="54" height="54"><path d="M35 22 L40 12 L50 18 L60 12 L65 22 Z" fill="#ffd700" stroke="#222" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="50" cy="15" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="60" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="#ff3b8d" stroke="#ffd700" stroke-width="6"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="none" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="14" fill="#ffd700" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="9" fill="#ff3b8d" stroke="#222" stroke-width="2"/><circle cx="47" cy="47" r="2.5" fill="#fff"/><circle cx="26" cy="48" r="4" fill="#a855f7" stroke="#222" stroke-width="2"/><circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#22c55e" stroke-width="2"/><circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/></svg>`;
 
         const PLUSH_PEPE_SVG = `<svg viewBox="0 0 100 100" width="56" height="56"><defs><linearGradient id="pepeGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="45%" stop-color="#ec4899"/><stop offset="80%" stop-color="#f97316"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs><ellipse cx="28" cy="78" rx="9" ry="7" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><path d="M62 76 L76 64 L82 70 L68 84 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2" stroke-linejoin="round"/><path d="M30 40 C26 55 26 78 48 82 C68 84 68 58 60 40 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><ellipse cx="45" cy="30" rx="18" ry="14" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><ellipse cx="46" cy="35" rx="15" ry="5" fill="#38bdf8" stroke="#111" stroke-width="2"/><line x1="33" y1="35" x2="59" y2="35" stroke="#111" stroke-width="1.5"/><circle cx="38" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/><circle cx="36" cy="16" r="1.5" fill="#fff"/><circle cx="40" cy="16" r="1.5" fill="#fff"/><circle cx="36" cy="20" r="1.5" fill="#fff"/><circle cx="40" cy="20" r="1.5" fill="#fff"/><circle cx="53" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/><circle cx="51" cy="16" r="1.5" fill="#fff"/><circle cx="55" cy="16" r="1.5" fill="#fff"/><circle cx="51" cy="20" r="1.5" fill="#fff"/><circle cx="55" cy="20" r="1.5" fill="#fff"/><path d="M48 73 C36 64 33 54 38 49 C42 45 46 48 48 52 C50 48 54 45 58 49 C63 54 60 64 48 73 Z" fill="#ffffff"/><path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="url(#pepeGrad)" stroke-width="5" stroke-linecap="round"/><path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round"/><circle cx="45" cy="12" r="1.5" fill="#fff"/><circle cx="38" cy="54" r="1.5" fill="#fde047"/></svg>`;
 
@@ -952,6 +1111,10 @@
             await refreshActiveDialogs();
             loadUsers();
 
+            if (notificationsEnabled && 'Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
+            }
+
             const pingPresence = async () => {
                 if (!db || !myUid || document.hidden) return;
                 await db.from('users').update({ online_at: new Date().toISOString() }).eq('id', myUid);
@@ -959,7 +1122,11 @@
             pingPresence();
             setInterval(pingPresence, 25000);
             document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) pingPresence();
+                if (!document.hidden) {
+                    unreadBackgroundCount = 0;
+                    document.title = 'Voicer';
+                    pingPresence();
+                }
             });
             setInterval(() => {
                 updateChatHeaderSubtitle();
@@ -983,6 +1150,8 @@
                     `;
                     window.incomingCallObj = call;
                     window.incomingIsVideo = isVideo;
+                    startRingtone();
+                    triggerIncomingNotification({ username: callerName, avatar: callerName[0] }, isVideo ? 'Входящий видеозвонок' : 'Входящий аудиозвонок', true);
                 });
             }
 
@@ -1012,6 +1181,20 @@
                     if (msg.sender === myUid || msg.receiver === myUid) {
                         updateLastMessageCache(msg);
                         loadUsers();
+                    }
+                    if (msg.receiver === myUid) {
+                        let senderUser = usersCacheById[msg.sender];
+                        if (!senderUser) {
+                            const { data: sData } = await db.from('users').select('*').eq('id', msg.sender).maybeSingle();
+                            if (sData) {
+                                senderUser = sData;
+                                usersCacheById[msg.sender] = sData;
+                            }
+                        }
+                        let preview = msg.text || 'Новое сообщение';
+                        if (preview.startsWith('data:image')) preview = 'Фотография';
+                        else if (preview.startsWith('data:audio')) preview = 'Голосовое сообщение';
+                        triggerIncomingNotification(senderUser, preview, false);
                     }
                     if (selectedUser && ((msg.sender === myUid && msg.receiver === selectedUser.id) || (msg.sender === selectedUser.id && msg.receiver === myUid))) {
                         appendMessage(msg);
@@ -1422,6 +1605,7 @@
         async function loadUsers() {
             const { data } = await db.from('users').select('*');
             if (!data) return;
+            data.forEach(u => { usersCacheById[u.id] = u; });
             const list = document.getElementById('users-list');
             list.innerHTML = '';
 
@@ -1924,6 +2108,7 @@
         }
 
         async function answerIncomingCall() {
+            stopRingtone();
             const call = window.incomingCallObj;
             const withVideo = window.incomingIsVideo;
             try {
@@ -1939,6 +2124,7 @@
         }
 
         function endCall() {
+            stopRingtone();
             if (currentCall) currentCall.close();
             if (window.incomingCallObj) window.incomingCallObj.close();
             if (localStream) { localStream.getTracks().forEach(track => track.stop()); localStream = null; }
