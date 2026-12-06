@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+\<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -66,7 +66,7 @@
         .auth-tabs { display: flex; background: var(--bg-secondary); border-radius: 10px; padding: 4px; margin-bottom: 16px; }
         .auth-tab { flex: 1; padding: 8px; border: none; background: transparent; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--text-muted); cursor: pointer; }
         .auth-tab.active { background: var(--bg-main); color: var(--accent); box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
-        #login-screen input { width: 100%; padding: 12px 14px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 16px; margin-bottom: 12px; outline: none; }
+        #login-screen input[type="text"], #login-screen input[type="email"], #login-screen input[type="password"] { width: 100%; padding: 12px 14px; background: var(--bg-secondary); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 10px; font-size: 16px; margin-bottom: 12px; outline: none; }
         #login-screen input:focus { border-color: var(--accent); }
         #otp-code-input { text-align: center; font-size: 22px !important; font-weight: 700; letter-spacing: 6px; font-family: monospace; }
         .otp-info-box { background: var(--plus-card-bg); border: 1px solid var(--plus-card-border); color: var(--text-main); padding: 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; margin-bottom: 14px; }
@@ -75,6 +75,15 @@
         .text-link-btn:hover { text-decoration: underline; }
         #login-screen button.submit-btn { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 4px; }
         #login-screen button.submit-btn:hover { background: var(--accent-hover); }
+
+        .privacy-check-row { display: none; align-items: flex-start; gap: 8px; text-align: left; font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4; }
+        .privacy-check-row input[type="checkbox"] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+        .privacy-link { color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: underline; }
+        .privacy-doc-text { font-size: 13.5px; line-height: 1.55; color: var(--text-main); text-align: left; }
+        .privacy-doc-text h4 { color: var(--accent); margin: 12px 0 4px; font-size: 14px; }
+        .privacy-doc-text h4:first-child { margin-top: 0; }
+        .privacy-doc-text ul { padding-left: 18px; margin: 4px 0 8px; }
+        .privacy-doc-text li { margin-bottom: 4px; }
 
         #app { display: none; width: 100%; height: 100%; background: var(--bg-main); overflow: hidden; }
         
@@ -211,6 +220,8 @@
         .username-at { color: var(--accent); font-weight: 700; font-size: 15px; }
         .username-input-wrap input { border: none; background: transparent; color: var(--text-main); padding: 10px 12px 10px 4px; font-size: 15px; width: 100%; outline: none; }
         .save-profile-btn { width: 100%; padding: 11px; background: var(--accent); color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; }
+        .share-link-btn { width: 100%; margin-top: 8px; padding: 10px; background: var(--bg-secondary); color: var(--accent); border: 1px solid var(--border-color); border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 14px; }
+        .share-link-btn:hover { background: var(--bg-hover); }
 
         .sessions-box { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color); }
         .session-item { display: flex; align-items: center; justify-content: space-between; background: var(--bg-secondary); padding: 10px 12px; border-radius: 10px; margin-top: 8px; gap: 8px; }
@@ -283,6 +294,11 @@
             <input type="text" id="reg-name-input" placeholder="Ваше имя (например: Алекс)" style="display: none;">
             <input type="email" id="email-input" placeholder="Email (почта)">
             <input type="password" id="password-input" placeholder="Пароль (минимум 6 символов)" onkeypress="if(event.key==='Enter') handleAuth()">
+
+            <label class="privacy-check-row" id="privacy-check-row">
+                <input type="checkbox" id="privacy-agree-checkbox" checked>
+                <span>Я принимаю условия <span class="privacy-link" onclick="event.preventDefault(); document.getElementById('privacy-modal').style.display='flex'">Политики конфиденциальности Voicer</span></span>
+            </label>
             
             <button class="submit-btn" id="auth-submit-btn" onclick="handleAuth()">Войти</button>
         </div>
@@ -427,6 +443,7 @@
                 <input type="text" class="profile-input" id="edit-bio-input" maxlength="100" placeholder="Напишите пару слов о себе...">
 
                 <button class="save-profile-btn" onclick="saveMyProfile()">Сохранить изменения</button>
+                <button class="share-link-btn" onclick="copyMyInviteLink()">Скопировать ссылку на мой профиль</button>
 
                 <div class="sessions-box">
                     <div class="field-label">Активные сессии (Ваши устройства)</div>
@@ -434,6 +451,9 @@
                 </div>
 
                 <button class="logout-link" onclick="logout()">Выйти из аккаунта</button>
+                <div style="text-align:center; margin-top:10px;">
+                    <span class="privacy-link" style="font-size:12px;" onclick="document.getElementById('privacy-modal').style.display='flex'">Политика конфиденциальности</span>
+                </div>
                 <div id="my-verified-container"></div>
             </div>
         </div>
@@ -460,6 +480,32 @@
                 <div class="field-label">О себе</div>
                 <div class="field-value" id="view-bio">Пользователь пока не добавил описание.</div>
                 <div id="view-verified-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="privacy-modal" style="z-index: 150;" onclick="if(event.target===this) this.style.display='none'">
+        <div class="profile-card" style="width: 440px;">
+            <div class="profile-top" style="padding: 16px 20px;">
+                <button class="close-modal" onclick="document.getElementById('privacy-modal').style.display='none'">✕</button>
+                <div class="profile-title-row" style="font-size: 17px;">Политика конфиденциальности Voicer</div>
+            </div>
+            <div class="profile-body privacy-doc-text">
+                <h4>1. Какие данные мы собираем</h4>
+                <p>При регистрации и использовании web-мессенджера <b>Voicer</b> (https://voicer-chat.netlify.app/) мы собираем минимальный объём сведений для работы сервиса:</p>
+                <ul>
+                    <li>адрес электронной почты (Email) — для входа и подтверждения аккаунта;</li>
+                    <li>имя пользователя, юзернейм, описание профиля и аватар;</li>
+                    <li>уникальный идентификатор пользователя (UID и ID);</li>
+                    <li>сообщения, фото, голосовые и метаданные сессий — исключительно для доставки собеседникам.</li>
+                </ul>
+                <h4>2. Хранение и передача данных</h4>
+                <p><b>Voicer не продаёт и не передаёт</b> ваши данные третьим лицам в коммерческих или рекламных целях. Данные хранятся на защищённых серверах облачного сервиса <b>Supabase</b>. Аудио- и видеозвонки работают напрямую между устройствами (P2P) и не записываются на серверах.</p>
+                <h4>3. Безопасность и уведомление об утечках</h4>
+                <p>В случае возникновения инцидента безопасности или утечки указанных данных администрация <b>Voicer</b> обязуется уведомить пользователей по электронной почте или внутри мессенджера.</p>
+                <h4>4. Удаление данных</h4>
+                <p>Вы можете в любой момент изменить данные профиля, завершить активные сессии или удалить переписку в чате.</p>
+                <button class="save-profile-btn" style="margin-top: 14px;" onclick="document.getElementById('privacy-modal').style.display='none'">Понятно</button>
             </div>
         </div>
     </div>
@@ -573,7 +619,7 @@
                 localStorage.setItem('voicer_notif_on', '1');
                 updateNotifButtonUI();
                 playMessageBeep();
-                showSystemAndroidNotification('Voicer', 'Системные уведомления на Android подключены!', 'voicer-test');
+                showSystemAndroidNotification('Voicer', 'Системные уведомления подключены!', 'voicer-test');
                 return;
             }
 
@@ -594,7 +640,7 @@
                 body: bodyText,
                 tag: tagName || 'voicer-msg',
                 renotify: true,
-                data: { url: window.location.href }
+                data: { url: 'https://netlify.app' }
             };
             try {
                 const reg = swRegistration || (navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null);
@@ -917,6 +963,7 @@
             document.getElementById('tab-login').classList.toggle('active', mode === 'login');
             document.getElementById('tab-register').classList.toggle('active', mode === 'register');
             document.getElementById('reg-name-input').style.display = mode === 'register' ? 'block' : 'none';
+            document.getElementById('privacy-check-row').style.display = mode === 'register' ? 'flex' : 'none';
             document.getElementById('auth-submit-btn').innerText = mode === 'register' ? 'Отправить код на почту' : 'Войти';
         }
 
@@ -963,6 +1010,11 @@
                     btn.disabled = false;
                     btn.innerText = 'Отправить код на почту';
                     return alert('Введи свое имя для регистрации!');
+                }
+                if (!document.getElementById('privacy-agree-checkbox').checked) {
+                    btn.disabled = false;
+                    btn.innerText = 'Отправить код на почту';
+                    return alert('Для регистрации необходимо принять Политику конфиденциальности Voicer!');
                 }
                 const { data, error } = await db.auth.signUp({
                     email: email,
@@ -1151,7 +1203,19 @@
             updateMyHeaderUI();
             updateSnowEffect();
             await refreshActiveDialogs();
-            loadUsers();
+            await loadUsers();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const inviteTag = (urlParams.get('u') || '').trim().replace(/^@+/, '').toLowerCase();
+            if (inviteTag) {
+                const targetPeer = Object.values(usersCacheById).find(u =>
+                    u.id !== myUid && ((u.username_tag && u.username_tag.toLowerCase() === inviteTag) || parseCollectibleTags(u.collectible_tags).map(t => t.toLowerCase()).includes(inviteTag))
+                );
+                if (targetPeer) {
+                    selectChat(targetPeer);
+                }
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
 
             const pingPresence = async () => {
                 if (!db || !myUid || document.hidden) return;
@@ -1373,6 +1437,20 @@
             myProfileData.sessions = updated;
             renderMySessionsList();
             await db.from('users').update({ sessions: updated }).eq('id', myUid);
+        }
+
+        function copyMyInviteLink() {
+            const tag = myProfileData.username_tag || ('user' + myProfileData.user_num);
+            const inviteUrl = `https://netlify.app{encodeURIComponent(tag)}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(inviteUrl).then(() => {
+                    showToastBanner(null, 'Ссылка скопирована', inviteUrl);
+                }).catch(() => {
+                    prompt('Скопируйте ссылку на ваш профиль:', inviteUrl);
+                });
+            } else {
+                prompt('Скопируйте ссылку на ваш профиль:', inviteUrl);
+            }
         }
 
         function openMyProfile() {
