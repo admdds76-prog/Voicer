@@ -49,9 +49,6 @@
         html, body { width: 100%; height: 100%; background: var(--bg-body); color: var(--text-main); overflow: hidden; transition: background 0.2s, color 0.2s; }
         body { display: flex; justify-content: center; align-items: center; }
         
-        .ui-svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; flex-shrink: 0; }
-        .ui-svg-sm { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: inline-block; vertical-align: middle; }
-
         #snow-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 95; display: none; }
 
         #login-screen { background: var(--bg-main); padding: 36px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); text-align: center; width: 370px; max-width: 92vw; z-index: 10; }
@@ -74,10 +71,10 @@
         
         .sidebar { width: 320px; height: 100%; border-right: 1px solid var(--border-color); display: flex; flex-direction: column; background: var(--bg-main); }
         .sidebar-header { padding: 12px 14px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-shrink: 0; }
-        .brand-title { font-weight: 700; color: var(--accent); font-size: 19px; display: flex; align-items: center; gap: 8px; }
+        .brand-title { font-weight: 700; color: var(--accent); font-size: 17px; display: flex; align-items: center; gap: 6px; }
         .theme-toggle-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
         .theme-toggle-btn:hover { background: var(--bg-hover); }
-        .my-profile-btn { background: var(--bg-secondary); border: none; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 6px; max-width: 175px; }
+        .my-profile-btn { background: var(--bg-secondary); border: none; padding: 5px 12px 5px 6px; border-radius: 20px; font-size: 13px; font-weight: 600; color: var(--text-main); cursor: pointer; display: flex; align-items: center; gap: 6px; max-width: 165px; }
         .my-profile-btn:hover { background: var(--bg-hover); }
         .mini-ava { width: 26px; height: 26px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-size: 13px; font-weight: bold; overflow: hidden; flex-shrink: 0; }
         .mini-ava img, .avatar img, .profile-big-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -92,7 +89,8 @@
         .plus-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); flex-shrink: 0; vertical-align: middle; }
         .plus-badge.on-blue { background: rgba(255, 255, 255, 0.25); }
         .user-item.active .plus-badge { background: rgba(255, 255, 255, 0.28); }
-        .pin-badge { margin-left: auto; flex-shrink: 0; opacity: 0.75; display: inline-flex; align-items: center; }
+        .pin-badge { font-size: 12px; flex-shrink: 0; display: inline-flex; align-items: center; color: var(--text-muted); }
+        .user-item.active .pin-badge { color: #e0effc; }
 
         .users-list { flex: 1; overflow-y: auto; }
         .user-item { display: flex; align-items: center; padding: 11px 15px; cursor: pointer; transition: background 0.15s; }
@@ -115,7 +113,7 @@
         .icon-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: 0.2s; flex-shrink: 0; }
         .icon-btn:hover { background: var(--bg-hover); }
         .icon-btn.pinned-active { background: var(--accent); color: white; }
-        .mute-chat-btn { background: var(--bg-secondary); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; color: var(--text-main); display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; }
+        .mute-chat-btn { background: var(--bg-secondary); border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-weight: 600; color: var(--text-main); display: flex; align-items: center; justify-content: center; transition: 0.2s; flex-shrink: 0; }
         .mute-chat-btn:hover { background: var(--bg-hover); }
         .mute-chat-btn.muted { background: #ffebee; color: #d32f2f; }
 
@@ -127,7 +125,16 @@
         .msg-reactions-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
         .reaction-pill { display: inline-flex; align-items: center; gap: 3px; background: rgba(51, 144, 236, 0.14); border: 1px solid rgba(51, 144, 236, 0.35); color: var(--text-main); padding: 2px 7px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; user-select: none; }
         .reaction-pill.mine { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-        .msg-time { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 4px; }
+        .msg-meta-row { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 4px; }
+        .msg-time { font-size: 11px; color: var(--text-muted); margin-top: 0; }
+        .msg-ticks { display: inline-flex; align-items: center; color: var(--accent); }
+        .msg-ticks.unread { color: var(--text-muted); }
+        .chat-list-top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .chat-list-time { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
+        .user-item.active .chat-list-time, .user-item.active .msg-ticks { color: #e0effc; }
+        .chat-last-msg-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; }
+        .unread-count-badge { background: var(--accent); color: #ffffff; font-size: 11px; font-weight: 700; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .user-item.active .unread-count-badge { background: #ffffff; color: var(--accent); }
 
         .msg-ctx-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: transparent; z-index: 110; }
         .msg-ctx-box { position: fixed; background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 26px; padding: 6px 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.22); display: flex; align-items: center; gap: 4px; animation: popIn 0.12s ease-out; max-width: 94vw; }
@@ -558,6 +565,7 @@
             updateSnowEffect();
             document.getElementById('my-plus-banner').innerHTML = getMyPlusBannerHtml();
         }
+
         let authMode = 'login';
         let pendingVerifyEmail = '';
         let pendingVerifyName = '';
@@ -568,12 +576,12 @@
         let tempAvatarData = '';
         let selectedUser = null;
         let activeDialogPartnerIds = new Set();
+        let lastMessagesByPartner = {};
         let activeCtxMsg = null;
         let searchQuery = '';
         let peer = null;
         let currentCall = null;
         let localStream = null;
-
         function parseCollectibleTags(raw) {
             if (!raw) return [];
             return raw.split(',').map(s => s.trim().replace(/^@+/, '')).filter(Boolean);
@@ -644,6 +652,7 @@
             }
             return emailVal || 'Не указана';
         }
+
         const HEART_LOCKET_SVG = `<svg viewBox="0 0 100 100" width="54" height="54"><path d="M35 22 L40 12 L50 18 L60 12 L65 22 Z" fill="#ffd700" stroke="#222" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="50" cy="15" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="60" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="#ff3b8d" stroke="#ffd700" stroke-width="6"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="none" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="14" fill="#ffd700" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="9" fill="#ff3b8d" stroke="#222" stroke-width="2"/><circle cx="47" cy="47" r="2.5" fill="#fff"/><circle cx="26" cy="48" r="4" fill="#a855f7" stroke="#222" stroke-width="2"/><circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#222" stroke-width="2"/><circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/></svg>`;
 
         const PLUSH_PEPE_SVG = `<svg viewBox="0 0 100 100" width="56" height="56"><defs><linearGradient id="pepeGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="45%" stop-color="#ec4899"/><stop offset="80%" stop-color="#f97316"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs><ellipse cx="28" cy="78" rx="9" ry="7" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><path d="M62 76 L76 64 L82 70 L68 84 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2" stroke-linejoin="round"/><path d="M30 40 C26 55 26 78 48 82 C68 84 68 58 60 40 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><ellipse cx="45" cy="30" rx="18" ry="14" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><ellipse cx="46" cy="35" rx="15" ry="5" fill="#38bdf8" stroke="#111" stroke-width="2"/><line x1="33" y1="35" x2="59" y2="35" stroke="#111" stroke-width="1.5"/><circle cx="38" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/><circle cx="36" cy="16" r="1.5" fill="#fff"/><circle cx="40" cy="16" r="1.5" fill="#fff"/><circle cx="36" cy="20" r="1.5" fill="#fff"/><circle cx="40" cy="20" r="1.5" fill="#fff"/><circle cx="53" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/><circle cx="51" cy="16" r="1.5" fill="#fff"/><circle cx="55" cy="16" r="1.5" fill="#fff"/><circle cx="51" cy="20" r="1.5" fill="#fff"/><circle cx="55" cy="20" r="1.5" fill="#fff"/><path d="M48 73 C36 64 33 54 38 49 C42 45 46 48 48 52 C50 48 54 45 58 49 C63 54 60 64 48 73 Z" fill="#ffffff"/><path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="url(#pepeGrad)" stroke-width="5" stroke-linecap="round"/><path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round"/><circle cx="45" cy="12" r="1.5" fill="#fff"/><circle cx="38" cy="54" r="1.5" fill="#fde047"/></svg>`;
@@ -667,7 +676,6 @@
             }
             return html;
         }
-
         function switchAuthMode(mode) {
             authMode = mode;
             document.getElementById('tab-login').classList.toggle('active', mode === 'login');
@@ -684,6 +692,7 @@
                 startApp(data.session.user, null, false);
             }
         });
+
         function openOtpVerifyStep(email, regName) {
             pendingVerifyEmail = email;
             pendingVerifyName = regName || '';
@@ -792,6 +801,7 @@
             if (error) return alert('Не удалось отправить код: ' + error.message);
             alert('Новый код подтверждения от Voicer отправлен на ' + pendingVerifyEmail);
         }
+
         async function forceKickLocalSession() {
             if (isKickedOut) return;
             isKickedOut = true;
@@ -811,18 +821,44 @@
             location.reload();
         }
 
-        async function refreshActiveDialogs() {
-            const { data } = await db.from('messages')
-                .select('sender, receiver')
-                .or(`sender.eq.${myUid},receiver.eq.${myUid}`);
-            const set = new Set();
-            (data || []).forEach(m => {
-                if (m.sender !== myUid) set.add(m.sender);
-                if (m.receiver !== myUid) set.add(m.receiver);
-            });
-            activeDialogPartnerIds = set;
+        function updateLastMessageCache(msg) {
+            if (!msg || (msg.sender !== myUid && msg.receiver !== myUid)) return;
+            const partnerId = msg.sender === myUid ? msg.receiver : msg.sender;
+            activeDialogPartnerIds.add(partnerId);
+            const prev = lastMessagesByPartner[partnerId];
+            if (!prev || new Date(msg.created_at) >= new Date(prev.created_at)) {
+                lastMessagesByPartner[partnerId] = msg;
+            }
         }
 
+        async function refreshActiveDialogs() {
+            const { data } = await db.from('messages')
+                .select('id, sender, receiver, text, created_at, is_read')
+                .or(`sender.eq.${myUid},receiver.eq.${myUid}`)
+                .order('created_at', { ascending: true });
+            const set = new Set();
+            const map = {};
+            (data || []).forEach(m => {
+                const partnerId = m.sender === myUid ? m.receiver : m.sender;
+                set.add(partnerId);
+                map[partnerId] = m;
+            });
+            activeDialogPartnerIds = set;
+            lastMessagesByPartner = map;
+        }
+
+        async function markChatMessagesAsRead(partnerId) {
+            if (!db || !myUid || !partnerId) return;
+            const { error } = await db.from('messages')
+                .update({ is_read: true })
+                .eq('sender', partnerId)
+                .eq('receiver', myUid)
+                .eq('is_read', false);
+            if (!error && lastMessagesByPartner[partnerId] && lastMessagesByPartner[partnerId].sender === partnerId) {
+                lastMessagesByPartner[partnerId].is_read = true;
+                loadUsers();
+            }
+        }
         async function startApp(authUser, initialName, isFreshLogin) {
             myUid = authUser.id;
             if (isFreshLogin || !mySessionId) {
@@ -926,27 +962,37 @@
                 .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async (payload) => {
                     const msg = payload.new;
                     if (msg.sender === myUid || msg.receiver === myUid) {
-                        const partnerId = msg.sender === myUid ? msg.receiver : msg.sender;
-                        if (!activeDialogPartnerIds.has(partnerId)) {
-                            activeDialogPartnerIds.add(partnerId);
-                            loadUsers();
-                        }
+                        updateLastMessageCache(msg);
+                        loadUsers();
                     }
                     if (selectedUser && ((msg.sender === myUid && msg.receiver === selectedUser.id) || (msg.sender === selectedUser.id && msg.receiver === myUid))) {
                         appendMessage(msg);
+                        if (msg.sender === selectedUser.id && !msg.is_read) {
+                            markChatMessagesAsRead(selectedUser.id);
+                        }
                     }
                 })
                 .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, (payload) => {
                     const msg = payload.new;
+                    if (msg.sender === myUid || msg.receiver === myUid) {
+                        const partnerId = msg.sender === myUid ? msg.receiver : msg.sender;
+                        if (lastMessagesByPartner[partnerId] && lastMessagesByPartner[partnerId].id === msg.id) {
+                            lastMessagesByPartner[partnerId] = { ...lastMessagesByPartner[partnerId], ...msg };
+                            loadUsers();
+                        }
+                    }
                     if (selectedUser && ((msg.sender === myUid && msg.receiver === selectedUser.id) || (msg.sender === selectedUser.id && msg.receiver === myUid))) {
                         updateMessageReactionsUI(msg.id, msg.reactions || {});
+                        updateMessageTicksUI(msg.id, msg.is_read);
                     }
                 })
-                .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, (payload) => {
+                .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, async (payload) => {
                     if (payload.old && payload.old.id) {
                         const el = document.getElementById('msg-' + payload.old.id);
                         if (el) el.remove();
                     }
+                    await refreshActiveDialogs();
+                    loadUsers();
                 })
                 .subscribe();
         }
@@ -1169,6 +1215,7 @@
             await db.from('users').update({ pinned_chats: pinned }).eq('id', myUid);
 
             activeDialogPartnerIds.delete(targetId);
+            delete lastMessagesByPartner[targetId];
             selectedUser = null;
             document.getElementById('active-chat').style.display = 'none';
             document.getElementById('empty-state').style.display = 'flex';
@@ -1215,6 +1262,20 @@
             const { error } = await db.from('users').update({ muted_users: myMuted }).eq('id', myUid);
             if (error) alert('Ошибка сохранения Mute: ' + error.message);
         }
+
+        function getTicksSvg(isRead) {
+            if (isRead) {
+                return `<span class="msg-ticks" title="Прочитано"><svg viewBox="0 0 20 14" width="16" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="1.5 7.5 5.5 11.5 13 3"/><polyline points="7.5 7.5 11.5 11.5 18.5 3"/></svg></span>`;
+            }
+            return `<span class="msg-ticks unread" title="Доставлено"><svg viewBox="0 0 16 14" width="13" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 7.5 6 11.5 14 3"/></svg></span>`;
+        }
+
+        function updateMessageTicksUI(msgId, isRead) {
+            const msgEl = document.getElementById('msg-' + msgId);
+            if (!msgEl) return;
+            const slot = msgEl.querySelector('.msg-ticks-slot');
+            if (slot) slot.innerHTML = getTicksSvg(Boolean(isRead));
+        }
         function createUserRowElement(u, myMuted, matchedTagText, isPinned) {
             const div = document.createElement('div');
             div.className = 'user-item' + (selectedUser && selectedUser.id === u.id ? ' active' : '');
@@ -1224,18 +1285,46 @@
             const isMuted = myMuted.includes(u.id);
             const muteMark = isMuted ? ICON_MUTE_SM : '';
             const pinMark = isPinned ? `<span class="pin-badge">${ICON_PIN_SM}</span>` : '';
-            const tagSub = matchedTagText || (u.username_tag ? `@${u.username_tag}` : `ID: ${u.user_num || '—'}`);
-            const subtext = isMuted ? 'В режиме Mute (не может писать)' : (matchedTagText ? tagSub : (u.bio || tagSub));
+
+            const lastMsg = lastMessagesByPartner[u.id];
+            let timeLabel = '';
+            let previewHtml = matchedTagText || (u.username_tag ? `@${u.username_tag}` : `ID: ${u.user_num || '—'}`);
+            let rightBadgeHtml = '';
+
+            if (isMuted) {
+                previewHtml = 'В режиме Mute (не может писать)';
+            } else if (!matchedTagText && lastMsg) {
+                timeLabel = new Date(lastMsg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const isMine = lastMsg.sender === myUid;
+                const cleanText = (lastMsg.text && lastMsg.text.startsWith('data:image')) ? 'Фотография' : (lastMsg.text || '');
+                const safeSpan = document.createElement('span');
+                safeSpan.innerText = isMine ? `Вы: ${cleanText}` : cleanText;
+                previewHtml = safeSpan.innerHTML;
+                if (isMine) {
+                    rightBadgeHtml = getTicksSvg(Boolean(lastMsg.is_read));
+                } else if (!lastMsg.is_read) {
+                    rightBadgeHtml = `<span class="unread-count-badge">1</span>`;
+                }
+            }
+
             div.innerHTML = `
                 <div class="avatar">${avaHtml}</div>
                 <div class="user-info">
-                    <div class="user-name-row">
-                        <span class="user-name">${u.username}</span>
-                        ${muteMark}
-                        ${plusHtml}
-                        ${pinMark}
+                    <div class="chat-list-top-row">
+                        <div class="user-name-row" style="min-width:0;overflow:hidden;">
+                            <span class="user-name">${u.username}</span>
+                            ${muteMark}
+                            ${plusHtml}
+                        </div>
+                        <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                            ${timeLabel ? `<span class="chat-list-time">${timeLabel}</span>` : ''}
+                            ${pinMark}
+                        </div>
                     </div>
-                    <div class="user-status">${subtext}</div>
+                    <div class="chat-last-msg-row">
+                        <div class="user-status" style="margin-top:0;">${previewHtml}</div>
+                        ${rightBadgeHtml}
+                    </div>
                 </div>
             `;
             return div;
@@ -1302,7 +1391,10 @@
             myChats.sort((a, b) => {
                 const pinA = myPinned.includes(a.id) ? 1 : 0;
                 const pinB = myPinned.includes(b.id) ? 1 : 0;
-                return pinB - pinA;
+                if (pinB !== pinA) return pinB - pinA;
+                const timeA = lastMessagesByPartner[a.id] ? new Date(lastMessagesByPartner[a.id].created_at).getTime() : 0;
+                const timeB = lastMessagesByPartner[b.id] ? new Date(lastMessagesByPartner[b.id].created_at).getTime() : 0;
+                return timeB - timeA;
             });
 
             myChats.forEach(u => list.appendChild(createUserRowElement(u, myMuted, null, myPinned.includes(u.id))));
@@ -1330,7 +1422,12 @@
                 .or(`and(sender.eq.${myUid},receiver.eq.${user.id}),and(sender.eq.${user.id},receiver.eq.${myUid})`)
                 .order('created_at', { ascending: true });
 
-            if (data) data.forEach(appendMessage);
+            if (data) {
+                data.forEach(appendMessage);
+                if (data.some(m => m.sender === user.id && !m.is_read)) {
+                    await markChatMessagesAsRead(user.id);
+                }
+            }
         }
 
         function closeChatMobile() { document.getElementById('app').classList.remove('chat-open'); }
@@ -1448,13 +1545,14 @@
             };
 
             const reactionsHtml = buildReactionsHtml(msg.id, msg.reactions || {});
+            const ticksHtml = isOut ? `<span class="msg-ticks-slot">${getTicksSvg(Boolean(msg.is_read))}</span>` : '';
 
             if (msg.text && msg.text.startsWith('data:image')) {
-                div.innerHTML = `<img src="${msg.text}" class="msg-photo" ondblclick="event.stopPropagation(); openPhotoViewer(this.src)" alt="photo"><div class="msg-reactions-bar">${reactionsHtml}</div><div class="msg-time">${time}</div>`;
+                div.innerHTML = `<img src="${msg.text}" class="msg-photo" ondblclick="event.stopPropagation(); openPhotoViewer(this.src)" alt="photo"><div class="msg-reactions-bar">${reactionsHtml}</div><div class="msg-meta-row"><span class="msg-time">${time}</span>${ticksHtml}</div>`;
             } else {
                 const safeDiv = document.createElement('div');
                 safeDiv.innerText = msg.text;
-                div.innerHTML = `${safeDiv.outerHTML}<div class="msg-reactions-bar">${reactionsHtml}</div><div class="msg-time">${time}</div>`;
+                div.innerHTML = `${safeDiv.outerHTML}<div class="msg-reactions-bar">${reactionsHtml}</div><div class="msg-meta-row"><span class="msg-time">${time}</span>${ticksHtml}</div>`;
             }
 
             box.appendChild(div);
