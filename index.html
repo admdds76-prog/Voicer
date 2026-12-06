@@ -1952,7 +1952,7 @@
             closeMsgMenu();
 
             if (!myProfileData || !myProfileData.is_plus) {
-                return alert('Перевод сообщений от Google доступен только с подпиской Voicer Plus!');
+                return alert('Перевод сообщений доступен только с подпиской Voicer Plus!');
             }
 
             const msgEl = document.getElementById('msg-' + msgId);
@@ -1962,14 +1962,16 @@
             if (!slot) return;
 
             slot.innerHTML = `<div class="msg-translated-box"><div class="msg-translated-header"><span>Перевод...</span></div></div>`;
-            const targetLang = /[а-яА-ЯёЁ]/.test(rawText) ? 'en' : 'ru';
+            const hasCyrillic = /[а-яА-ЯёЁ]/.test(rawText);
+            const sourceLang = hasCyrillic ? 'ru' : 'en';
+            const targetLang = hasCyrillic ? 'en' : 'ru';
 
             try {
-                const url = `https://googleapis.com{targetLang}&dt=t&q=${encodeURIComponent(rawText)}`;
+                const url = `https://translated.net{encodeURIComponent(rawText)}&langpair=${sourceLang}|${targetLang}`;
                 const res = await fetch(url);
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
-                const translatedText = (data && data[0]) ? data[0].map(item => item[0]).join('') : '';
+                const translatedText = data && data.responseData && data.responseData.translatedText;
 
                 if (!translatedText) throw new Error('Пустой ответ');
 
