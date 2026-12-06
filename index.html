@@ -96,7 +96,10 @@
         .user-item { display: flex; align-items: center; padding: 11px 15px; cursor: pointer; transition: background 0.15s; }
         .user-item:hover { background: var(--bg-secondary); }
         .user-item.active { background: var(--accent); color: white; }
-        .avatar { width: 46px; height: 46px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px; margin-right: 12px; flex-shrink: 0; overflow: hidden; }
+        .avatar-wrap { position: relative; margin-right: 12px; flex-shrink: 0; }
+        .avatar { width: 46px; height: 46px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px; flex-shrink: 0; overflow: hidden; }
+        .online-dot { position: absolute; bottom: 1px; right: 1px; width: 12px; height: 12px; border-radius: 50%; background: #43a047; border: 2px solid var(--bg-main); }
+        .user-item.active .online-dot { border-color: var(--accent); }
         .user-item.active .avatar { background: white; color: var(--accent); }
         .user-info { overflow: hidden; flex: 1; }
         .user-name-row { display: flex; align-items: center; gap: 5px; }
@@ -309,10 +312,10 @@
                         <button class="back-btn" onclick="event.stopPropagation(); closeChatMobile()">
                             <svg class="ui-svg" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
                         </button>
-                        <div class="avatar" id="chat-avatar" style="width: 38px; height: 38px; font-size: 16px;"></div>
+                        <div class="avatar" id="chat-avatar" style="width: 38px; height: 38px; font-size: 16px; margin-right: 12px;"></div>
                         <div>
                             <div class="chat-title" id="chat-username"></div>
-                            <div style="font-size: 12px; color: var(--accent);" id="chat-subtitle">в сети • нажми для профиля</div>
+                            <div style="font-size: 12px; color: var(--text-muted);" id="chat-subtitle">был(а) недавно</div>
                         </div>
                     </div>
                     <div class="call-actions">
@@ -653,7 +656,7 @@
             return emailVal || 'Не указана';
         }
 
-        const HEART_LOCKET_SVG = `<svg viewBox="0 0 100 100" width="54" height="54"><path d="M35 22 L40 12 L50 18 L60 12 L65 22 Z" fill="#ffd700" stroke="#222" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="50" cy="15" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="60" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="#ff3b8d" stroke="#ffd700" stroke-width="6"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="none" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="14" fill="#ffd700" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="9" fill="#ff3b8d" stroke="#222" stroke-width="2"/><circle cx="47" cy="47" r="2.5" fill="#fff"/><circle cx="26" cy="48" r="4" fill="#a855f7" stroke="#222" stroke-width="2"/><circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#222" stroke-width="2"/><circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/></svg>`;
+        const HEART_LOCKET_SVG = `<svg viewBox="0 0 100 100" width="54" height="54"><path d="M35 22 L40 12 L50 18 L60 12 L65 22 Z" fill="#ffd700" stroke="#222" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="50" cy="15" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="60" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="#ff3b8d" stroke="#ffd700" stroke-width="6"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="none" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="14" fill="#ffd700" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="9" fill="#ff3b8d" stroke="#222" stroke-width="2"/><circle cx="47" cy="47" r="2.5" fill="#fff"/><circle cx="26" cy="48" r="4" fill="#a855f7" stroke="#222" stroke-width="2"/><circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#22c55e" stroke-width="2"/><circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/></svg>`;
 
         const PLUSH_PEPE_SVG = `<svg viewBox="0 0 100 100" width="56" height="56"><defs><linearGradient id="pepeGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="45%" stop-color="#ec4899"/><stop offset="80%" stop-color="#f97316"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs><ellipse cx="28" cy="78" rx="9" ry="7" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><path d="M62 76 L76 64 L82 70 L68 84 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2" stroke-linejoin="round"/><path d="M30 40 C26 55 26 78 48 82 C68 84 68 58 60 40 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><ellipse cx="45" cy="30" rx="18" ry="14" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><ellipse cx="46" cy="35" rx="15" ry="5" fill="#38bdf8" stroke="#111" stroke-width="2"/><line x1="33" y1="35" x2="59" y2="35" stroke="#111" stroke-width="1.5"/><circle cx="38" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/><circle cx="36" cy="16" r="1.5" fill="#fff"/><circle cx="40" cy="16" r="1.5" fill="#fff"/><circle cx="36" cy="20" r="1.5" fill="#fff"/><circle cx="40" cy="20" r="1.5" fill="#fff"/><circle cx="53" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/><circle cx="51" cy="16" r="1.5" fill="#fff"/><circle cx="55" cy="16" r="1.5" fill="#fff"/><circle cx="51" cy="20" r="1.5" fill="#fff"/><circle cx="55" cy="20" r="1.5" fill="#fff"/><path d="M48 73 C36 64 33 54 38 49 C42 45 46 48 48 52 C50 48 54 45 58 49 C63 54 60 64 48 73 Z" fill="#ffffff"/><path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="url(#pepeGrad)" stroke-width="5" stroke-linecap="round"/><path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round"/><circle cx="45" cy="12" r="1.5" fill="#fff"/><circle cx="38" cy="54" r="1.5" fill="#fde047"/></svg>`;
 
@@ -887,7 +890,7 @@
                     muted_users: [],
                     pinned_chats: [],
                     sessions: firstSession,
-                    online_at: new Date()
+                    online_at: new Date().toISOString()
                 }).select().single();
 
                 if (insErr) alert('Ошибка создания профиля: ' + insErr.message);
@@ -917,10 +920,23 @@
             await refreshActiveDialogs();
             loadUsers();
 
+            const pingPresence = async () => {
+                if (!db || !myUid || document.hidden) return;
+                await db.from('users').update({ online_at: new Date().toISOString() }).eq('id', myUid);
+            };
+            pingPresence();
+            setInterval(pingPresence, 25000);
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) pingPresence();
+            });
+            setInterval(() => {
+                updateChatHeaderSubtitle();
+            }, 15000);
+
             if (window.Peer) {
                 peer = new Peer();
                 peer.on('open', async (peerId) => {
-                    await db.from('users').update({ peer_id: peerId, online_at: new Date() }).eq('id', myUid);
+                    await db.from('users').update({ peer_id: peerId, online_at: new Date().toISOString() }).eq('id', myUid);
                 });
 
                 peer.on('call', (call) => {
@@ -1276,11 +1292,47 @@
             const slot = msgEl.querySelector('.msg-ticks-slot');
             if (slot) slot.innerHTML = getTicksSvg(Boolean(isRead));
         }
+        function isUserOnline(onlineAt) {
+            if (!onlineAt) return false;
+            return (Date.now() - new Date(onlineAt).getTime()) < 45000;
+        }
+
+        function formatLastSeen(onlineAt) {
+            if (!onlineAt) return 'был(а) недавно';
+            const last = new Date(onlineAt);
+            const diffSec = Math.floor((Date.now() - last.getTime()) / 1000);
+            if (diffSec < 45) return 'в сети';
+            if (diffSec < 120) return 'был(а) только что';
+            if (diffSec < 3600) return `был(а) ${Math.floor(diffSec / 60)} мин. назад`;
+
+            const now = new Date();
+            const timeStr = last.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const isToday = last.toDateString() === now.toDateString();
+            if (isToday) return `был(а) сегодня в ${timeStr}`;
+
+            const yesterday = new Date(now);
+            yesterday.setDate(now.getDate() - 1);
+            if (last.toDateString() === yesterday.toDateString()) return `был(а) вчера в ${timeStr}`;
+
+            const dateStr = last.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+            return `был(а) ${dateStr} в ${timeStr}`;
+        }
+
+        function updateChatHeaderSubtitle() {
+            const subEl = document.getElementById('chat-subtitle');
+            if (!subEl || !selectedUser) return;
+            const statusText = formatLastSeen(selectedUser.online_at);
+            const online = statusText === 'в сети';
+            subEl.style.color = online ? '#43a047' : 'var(--text-muted)';
+            subEl.innerText = statusText;
+        }
+
         function createUserRowElement(u, myMuted, matchedTagText, isPinned) {
             const div = document.createElement('div');
             div.className = 'user-item' + (selectedUser && selectedUser.id === u.id ? ' active' : '');
             div.onclick = () => selectChat(u);
             const avaHtml = renderAvatarContent(u.avatar, u.username);
+            const onlineDotHtml = isUserOnline(u.online_at) ? '<span class="online-dot"></span>' : '';
             const plusHtml = getPlusBadgeHtml(u.is_plus, false);
             const isMuted = myMuted.includes(u.id);
             const muteMark = isMuted ? ICON_MUTE_SM : '';
@@ -1308,7 +1360,10 @@
             }
 
             div.innerHTML = `
-                <div class="avatar">${avaHtml}</div>
+                <div class="avatar-wrap">
+                    <div class="avatar">${avaHtml}</div>
+                    ${onlineDotHtml}
+                </div>
                 <div class="user-info">
                     <div class="chat-list-top-row">
                         <div class="user-name-row" style="min-width:0;overflow:hidden;">
@@ -1346,6 +1401,7 @@
                     selectedUser = updatedPeer;
                     document.getElementById('chat-avatar').innerHTML = renderAvatarContent(updatedPeer.avatar, updatedPeer.username);
                     document.getElementById('chat-username').innerHTML = `<span>${updatedPeer.username}</span>${getPlusBadgeHtml(updatedPeer.is_plus, false)}`;
+                    updateChatHeaderSubtitle();
                     updateChatMuteState();
                     updateChatPinState();
                 }
@@ -1410,6 +1466,7 @@
             document.getElementById('active-chat').style.display = 'flex';
             document.getElementById('chat-username').innerHTML = `<span>${user.username}</span>${getPlusBadgeHtml(user.is_plus, false)}`;
             document.getElementById('chat-avatar').innerHTML = renderAvatarContent(user.avatar, user.username);
+            updateChatHeaderSubtitle();
             updateChatMuteState();
             updateChatPinState();
             loadUsers();
