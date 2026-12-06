@@ -1945,7 +1945,7 @@
             const { error } = await db.from('messages').delete().eq('id', msgId);
             if (error) alert('Не удалось удалить сообщение: ' + error.message);
         }
-
+        
         async function translateSelectedMessage() {
             if (!activeCtxMsg) return;
             const msgId = activeCtxMsg.id;
@@ -1965,19 +1965,19 @@
             const targetLang = /[а-яА-ЯёЁ]/.test(rawText) ? 'en' : 'ru';
 
             try {
-                const { data, error } = await db.functions.invoke('translate', {
-                    body: { messageId: msgId, text: rawText, targetLang }
-                });
+                const url = `https://googleapis.com{targetLang}&dt=t&q=${encodeURIComponent(rawText)}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                const translatedText = (data && data[0]) ? data[0].map(item => item[0]).join('') : '';
 
-                if (error || !data || !data.translatedText) {
-                    throw new Error((error && error.message) || 'Ошибка ответа переводчика');
-                }
+                if (!translatedText) throw new Error('Пустой ответ');
 
                 const boxDiv = document.createElement('div');
                 boxDiv.className = 'msg-translated-box';
                 boxDiv.innerHTML = `<div class="msg-translated-header"><span>Перевод (${targetLang.toUpperCase()}) • Plus</span><button class="msg-translated-close" onclick="event.stopPropagation(); this.closest('.msg-translated-slot').innerHTML=''">Скрыть</button></div>`;
                 const textDiv = document.createElement('div');
-                textDiv.innerText = data.translatedText;
+                textDiv.innerText = translatedText;
                 boxDiv.appendChild(textDiv);
 
                 slot.innerHTML = '';
