@@ -145,6 +145,10 @@
         .msg.out { align-self: flex-end; background: var(--msg-out); color: var(--text-main); border-bottom-right-radius: 4px; }
         .msg-photo { max-width: 100%; max-height: 280px; border-radius: 10px; display: block; cursor: pointer; margin-bottom: 2px; }
 
+        .msg-translated-box { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(128,128,128,0.35); font-size: 14px; color: var(--text-main); }
+        .msg-translated-header { font-size: 11px; font-weight: 700; color: var(--accent); display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+        .msg-translated-close { background: none; border: none; color: var(--text-muted); font-size: 11px; cursor: pointer; text-decoration: underline; }
+
         .voice-msg-box { display: flex; align-items: center; gap: 10px; min-width: 195px; padding: 2px 0; }
         .voice-play-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: var(--accent); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: 0.15s; }
         .voice-play-btn:hover { background: var(--accent-hover); }
@@ -168,11 +172,13 @@
         .user-item.active .unread-count-badge { background: #ffffff; color: var(--accent); }
 
         .msg-ctx-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: transparent; z-index: 110; }
-        .msg-ctx-box { position: fixed; background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 26px; padding: 6px 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.22); display: flex; align-items: center; gap: 4px; animation: popIn 0.12s ease-out; max-width: 94vw; }
+        .msg-ctx-box { position: fixed; background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 26px; padding: 6px 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.22); display: flex; align-items: center; gap: 4px; animation: popIn 0.12s ease-out; max-width: 96vw; }
         .msg-ctx-reactions { display: flex; align-items: center; gap: 2px; }
-        .react-pick-btn { background: transparent; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s; flex-shrink: 0; }
+        .react-pick-btn { background: transparent; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 19px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.1s; flex-shrink: 0; }
         .react-pick-btn:hover { transform: scale(1.2); background: var(--bg-secondary); }
-        .msg-ctx-del-btn { background: #ffebee; color: #d32f2f; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-left: 4px; flex-shrink: 0; }
+        .msg-ctx-action-btn { background: var(--bg-secondary); color: var(--text-main); border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-left: 3px; flex-shrink: 0; transition: 0.15s; font-size: 15px; }
+        .msg-ctx-action-btn:hover { background: var(--bg-hover); color: var(--accent); }
+        .msg-ctx-del-btn { background: #ffebee; color: #d32f2f; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-left: 3px; flex-shrink: 0; }
         .msg-ctx-del-btn:hover { background: #ffcdd2; }
 
         .input-area { flex-shrink: 0; background: var(--bg-main); padding: 8px 10px; display: flex; gap: 6px; align-items: center; border-top: 1px solid var(--border-color); width: 100%; }
@@ -273,7 +279,8 @@
             .icon-btn, .mute-chat-btn { width: 30px; height: 30px; }
             .ui-svg { width: 15px; height: 15px; }
             .call-actions { gap: 3px; }
-            .react-pick-btn { width: 32px; height: 32px; font-size: 18px; }
+            .react-pick-btn { width: 29px; height: 29px; font-size: 17px; }
+            .msg-ctx-action-btn, .msg-ctx-del-btn { width: 29px; height: 29px; }
         }
         .back-btn { display: none; }
     </style>
@@ -342,7 +349,6 @@
             </div>
             <div class="users-list" id="users-list"></div>
         </div>
-
         <div class="chat-area">
             <div class="empty-state" id="empty-state">
                 <div class="empty-badge">Найдите собеседника по @username или Email</div>
@@ -483,30 +489,13 @@
             </div>
         </div>
     </div>
-
     <div class="modal-overlay" id="privacy-modal" style="z-index: 150;" onclick="if(event.target===this) this.style.display='none'">
         <div class="profile-card" style="width: 440px;">
             <div class="profile-top" style="padding: 16px 20px;">
                 <button class="close-modal" onclick="document.getElementById('privacy-modal').style.display='none'">✕</button>
                 <div class="profile-title-row" style="font-size: 17px;">Политика конфиденциальности Voicer</div>
             </div>
-            <div class="profile-body privacy-doc-text">
-                <h4>1. Какие данные мы собираем</h4>
-                <p>При регистрации и использовании web-мессенджера <b>Voicer</b> (https://voicer-chat.netlify.app/) мы собираем минимальный объём сведений для работы сервиса:</p>
-                <ul>
-                    <li>адрес электронной почты (Email) — для входа и подтверждения аккаунта;</li>
-                    <li>имя пользователя, юзернейм, описание профиля и аватар;</li>
-                    <li>уникальный идентификатор пользователя (UID и ID);</li>
-                    <li>сообщения, фото, голосовые и метаданные сессий — исключительно для доставки собеседникам.</li>
-                </ul>
-                <h4>2. Хранение и передача данных</h4>
-                <p><b>Voicer не продаёт и не передаёт</b> ваши данные третьим лицам в коммерческих или рекламных целях. Данные хранятся на защищённых серверах облачного сервиса <b>Supabase</b>. Аудио- и видеозвонки работают напрямую между устройствами (P2P) и не записываются на серверах.</p>
-                <h4>3. Безопасность и уведомление об утечках</h4>
-                <p>В случае возникновения инцидента безопасности или утечки указанных данных администрация <b>Voicer</b> обязуется уведомить пользователей по электронной почте или внутри мессенджера.</p>
-                <h4>4. Удаление данных</h4>
-                <p>Вы можете в любой момент изменить данные профиля, завершить активные сессии или удалить переписку в чате.</p>
-                <button class="save-profile-btn" style="margin-top: 14px;" onclick="document.getElementById('privacy-modal').style.display='none'">Понятно</button>
-            </div>
+            <div class="profile-body privacy-doc-text" id="privacy-doc-body"></div>
         </div>
     </div>
 
@@ -520,6 +509,7 @@
                 <button class="react-pick-btn" onclick="toggleMsgReaction('😮')">😮</button>
                 <button class="react-pick-btn" onclick="toggleMsgReaction('😢')">😢</button>
             </div>
+            <button class="msg-ctx-action-btn" id="msg-ctx-translate-btn" onclick="translateSelectedMessage()" title="Перевести сообщение (Voicer Plus)">🌐</button>
             <button class="msg-ctx-del-btn" id="msg-ctx-delete-btn" onclick="deleteSelectedMessage()" title="Удалить сообщение">
                 <svg class="ui-svg" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             </button>
@@ -580,6 +570,7 @@
             localStorage.setItem('voicer_dark_theme', isDark ? '1' : '0');
             document.getElementById('theme-toggle-btn').innerHTML = isDark ? ICON_SUN : ICON_MOON;
         }
+        // Инициализация переменных уведомлений и Service Worker
         let notificationsEnabled = localStorage.getItem('voicer_notif_on') !== '0';
         let unreadBackgroundCount = 0;
         let usersCacheById = {};
@@ -593,6 +584,7 @@
             }).catch((err) => console.warn('SW error:', err));
         }
 
+        // Обновление UI кнопки управления уведомлениями
         function updateNotifButtonUI() {
             const btn = document.getElementById('notif-toggle-btn');
             if (!btn) return;
@@ -601,13 +593,12 @@
             btn.innerHTML = (notificationsEnabled && !blocked) ? ICON_BELL_ON : ICON_BELL_OFF;
         }
         updateNotifButtonUI();
-
         async function toggleNotificationsSetting() {
             if (!('Notification' in window)) {
                 return alert('Ваш браузер не поддерживает системные уведомления.');
             }
             if (Notification.permission === 'denied') {
-                return alert('Уведомления заблокированы в настройках браузера! Нажмите на значок замка/настроек слева от адресной строки -> Разрешения -> Уведомления -> Разрешить.');
+                return alert('Уведомления заблокированы в настройках браузера! Нажмите на значок замка слева от адресной строки -> Разрешения -> Уведомления -> Разрешить.');
             }
             if (Notification.permission === 'default') {
                 const perm = await Notification.requestPermission();
@@ -907,9 +898,9 @@
             const isPlus = Boolean(myProfileData && myProfileData.is_plus);
             const snowOn = localStorage.getItem('voicer_plus_snow') === '1';
             if (isPlus) {
-                return `<div class="plus-status-card"><div class="plus-card-top"><div><div class="plus-status-title">${getPlusBadgeHtml(true, false)}<span>Voicer Plus</span></div><div class="plus-status-sub">Активная подписка</div></div><span style="font-size:12px;font-weight:700;color:var(--accent);">ACTIVE</span></div><div class="plus-feature-row"><span style="display:flex;align-items:center;gap:6px;">${ICON_SNOW}<span>Падающий снег на экране</span></span><button class="snow-toggle-btn ${snowOn ? 'active' : ''}" onclick="togglePlusSnow()">${snowOn ? 'Включен' : 'Выключен'}</button></div></div>`;
+                return `<div class="plus-status-card"><div class="plus-card-top"><div><div class="plus-status-title">${getPlusBadgeHtml(true, false)}<span>Voicer Plus</span></div><div class="plus-status-sub">Активная подписка</div></div><span style="font-size:12px;font-weight:700;color:var(--accent);">ACTIVE</span></div><div class="plus-feature-row"><span style="display:flex;align-items:center;gap:6px;">${ICON_SNOW}<span>Падающий снег на экране</span></span><button class="snow-toggle-btn ${snowOn ? 'active' : ''}" onclick="togglePlusSnow()">${snowOn ? 'Включен' : 'Выключен'}</button></div><div class="plus-feature-row"><span>🌐 Мгновенный перевод сообщений</span><span style="font-size:11px;color:var(--accent);font-weight:700;">Активно</span></div></div>`;
             }
-            return `<div class="plus-status-card"><div class="plus-card-top"><div><div class="plus-status-title">${getPlusBadgeHtml(true, false)}<span>Voicer Plus</span></div><div class="plus-status-sub">Эксклюзивные эффекты профиля</div></div></div><div class="plus-feature-row"><span style="display:flex;align-items:center;gap:6px;">${ICON_SNOW}<span>Падающий снег на экране</span></span><span class="snow-locked-tag">${ICON_LOCK}<span>Только в Plus</span></span></div></div>`;
+            return `<div class="plus-status-card"><div class="plus-card-top"><div><div class="plus-status-title">${getPlusBadgeHtml(true, false)}<span>Voicer Plus</span></div><div class="plus-status-sub">Эксклюзивные эффекты и перевод</div></div></div><div class="plus-feature-row"><span style="display:flex;align-items:center;gap:6px;">${ICON_SNOW}<span>Падающий снег на экране</span></span><span class="snow-locked-tag">${ICON_LOCK}<span>Только в Plus</span></span></div><div class="plus-feature-row"><span>🌐 Перевод сообщений Google</span><span class="snow-locked-tag">${ICON_LOCK}<span>Только в Plus</span></span></div></div>`;
         }
 
         function getPeerPlusBannerHtml(isPlus) {
@@ -934,7 +925,6 @@
             }
             return emailVal || 'Не указана';
         }
-
         const HEART_LOCKET_SVG = `<svg viewBox="0 0 100 100" width="54" height="54"><path d="M35 22 L40 12 L50 18 L60 12 L65 22 Z" fill="#ffd700" stroke="#222" stroke-width="3" stroke-linejoin="round"/><circle cx="40" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="50" cy="15" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><circle cx="60" cy="10" r="2.5" fill="#ffd700" stroke="#222" stroke-width="2"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="#ff3b8d" stroke="#ffd700" stroke-width="6"/><path d="M50 88 C20 68 10 48 15 32 C20 18 38 18 50 32 C62 18 80 18 85 32 C90 48 80 68 50 88 Z" fill="none" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="14" fill="#ffd700" stroke="#222" stroke-width="2.5"/><circle cx="50" cy="50" r="9" fill="#ff3b8d" stroke="#222" stroke-width="2"/><circle cx="47" cy="47" r="2.5" fill="#fff"/><circle cx="26" cy="48" r="4" fill="#a855f7" stroke="#222" stroke-width="2"/><circle cx="74" cy="48" r="4" fill="#22c55e" stroke="#22c55e" stroke-width="2"/><circle cx="50" cy="74" r="4" fill="#f97316" stroke="#222" stroke-width="2"/></svg>`;
 
         const PLUSH_PEPE_SVG = `<svg viewBox="0 0 100 100" width="56" height="56"><defs><linearGradient id="pepeGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="45%" stop-color="#ec4899"/><stop offset="80%" stop-color="#f97316"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs><ellipse cx="28" cy="78" rx="9" ry="7" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><path d="M62 76 L76 64 L82 70 L68 84 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2" stroke-linejoin="round"/><path d="M30 40 C26 55 26 78 48 82 C68 84 68 58 60 40 Z" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><ellipse cx="45" cy="30" rx="18" ry="14" fill="url(#pepeGrad)" stroke="#111" stroke-width="2"/><ellipse cx="46" cy="35" rx="15" ry="5" fill="#38bdf8" stroke="#111" stroke-width="2"/><line x1="33" y1="35" x2="59" y2="35" stroke="#111" stroke-width="1.5"/><circle cx="38" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/><circle cx="36" cy="16" r="1.5" fill="#fff"/><circle cx="40" cy="16" r="1.5" fill="#fff"/><circle cx="36" cy="20" r="1.5" fill="#fff"/><circle cx="40" cy="20" r="1.5" fill="#fff"/><circle cx="53" cy="18" r="8" fill="#1e293b" stroke="#fff" stroke-width="2"/><circle cx="51" cy="16" r="1.5" fill="#fff"/><circle cx="55" cy="16" r="1.5" fill="#fff"/><circle cx="51" cy="20" r="1.5" fill="#fff"/><circle cx="55" cy="20" r="1.5" fill="#fff"/><path d="M48 73 C36 64 33 54 38 49 C42 45 46 48 48 52 C50 48 54 45 58 49 C63 54 60 64 48 73 Z" fill="#ffffff"/><path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="url(#pepeGrad)" stroke-width="5" stroke-linecap="round"/><path d="M31 48 C34 58 46 61 54 59" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round"/><circle cx="45" cy="12" r="1.5" fill="#fff"/><circle cx="38" cy="54" r="1.5" fill="#fde047"/></svg>`;
@@ -1651,6 +1641,7 @@
             const slot = msgEl.querySelector('.msg-ticks-slot');
             if (slot) slot.innerHTML = getTicksSvg(Boolean(isRead));
         }
+
         function isUserOnline(onlineAt) {
             if (!onlineAt) return false;
             return (Date.now() - new Date(onlineAt).getTime()) < 45000;
@@ -1685,7 +1676,6 @@
             subEl.style.color = online ? '#43a047' : 'var(--text-muted)';
             subEl.innerText = statusText;
         }
-
         function createUserRowElement(u, myMuted, matchedTagText, isPinned) {
             const div = document.createElement('div');
             div.className = 'user-item' + (selectedUser && selectedUser.id === u.id ? ' active' : '');
@@ -1746,6 +1736,7 @@
             `;
             return div;
         }
+
         async function loadUsers() {
             const { data } = await db.from('users').select('*');
             if (!data) return;
@@ -1894,12 +1885,15 @@
             const delBtn = document.getElementById('msg-ctx-delete-btn');
             delBtn.style.display = (activeCtxMsg.sender === myUid) ? 'flex' : 'none';
 
+            const trBtn = document.getElementById('msg-ctx-translate-btn');
+            if (trBtn) trBtn.style.display = msgEl.dataset.rawtext ? 'flex' : 'none';
+
             const overlay = document.getElementById('msg-ctx-modal');
             const box = document.getElementById('msg-ctx-box');
             overlay.style.display = 'block';
 
             const rect = msgEl.getBoundingClientRect();
-            const boxW = box.offsetWidth || 270;
+            const boxW = box.offsetWidth || 295;
             const boxH = box.offsetHeight || 48;
 
             let left = rect.left + (rect.width / 2) - (boxW / 2);
@@ -1952,6 +1946,47 @@
             if (error) alert('Не удалось удалить сообщение: ' + error.message);
         }
 
+        async function translateSelectedMessage() {
+            if (!activeCtxMsg) return;
+            const msgId = activeCtxMsg.id;
+            closeMsgMenu();
+
+            if (!myProfileData || !myProfileData.is_plus) {
+                return alert('Перевод сообщений от Google доступен только с подпиской Voicer Plus!');
+            }
+
+            const msgEl = document.getElementById('msg-' + msgId);
+            if (!msgEl || !msgEl.dataset.rawtext) return;
+            const rawText = msgEl.dataset.rawtext;
+            const slot = msgEl.querySelector('.msg-translated-slot');
+            if (!slot) return;
+
+            slot.innerHTML = `<div class="msg-translated-box"><div class="msg-translated-header"><span>Перевод...</span></div></div>`;
+            const targetLang = /[а-яА-ЯёЁ]/.test(rawText) ? 'en' : 'ru';
+
+            try {
+                const { data, error } = await db.functions.invoke('translate-message', {
+                    body: { messageId: msgId, text: rawText, targetLang }
+                });
+
+                if (error || !data || !data.translatedText) {
+                    throw new Error((error && error.message) || 'Ошибка ответа переводчика');
+                }
+
+                const boxDiv = document.createElement('div');
+                boxDiv.className = 'msg-translated-box';
+                boxDiv.innerHTML = `<div class="msg-translated-header"><span>Перевод (${targetLang.toUpperCase()}) • Plus</span><button class="msg-translated-close" onclick="event.stopPropagation(); this.closest('.msg-translated-slot').innerHTML=''">Скрыть</button></div>`;
+                const textDiv = document.createElement('div');
+                textDiv.innerText = data.translatedText;
+                boxDiv.appendChild(textDiv);
+
+                slot.innerHTML = '';
+                slot.appendChild(boxDiv);
+            } catch (e) {
+                slot.innerHTML = '';
+                alert('Не удалось перевести сообщение: ' + e.message);
+            }
+        }
         function formatSecLabel(sec) {
             const s = Math.max(0, Math.floor(sec || 0));
             const m = Math.floor(s / 60);
@@ -2023,7 +2058,7 @@
             div.dataset.reactions = JSON.stringify(msg.reactions || {});
 
             div.onclick = (e) => {
-                if (e.target.closest('.reaction-pill') || e.target.closest('.voice-play-btn')) return;
+                if (e.target.closest('.reaction-pill') || e.target.closest('.voice-play-btn') || e.target.closest('.msg-translated-close')) return;
                 openMsgMenu(msg.id);
             };
 
@@ -2046,9 +2081,10 @@
                     <div class="msg-meta-row"><span class="msg-time">${time}</span>${ticksHtml}</div>
                 `;
             } else {
+                div.dataset.rawtext = msg.text;
                 const safeDiv = document.createElement('div');
                 safeDiv.innerText = msg.text;
-                div.innerHTML = `${safeDiv.outerHTML}<div class="msg-reactions-bar">${reactionsHtml}</div><div class="msg-meta-row"><span class="msg-time">${time}</span>${ticksHtml}</div>`;
+                div.innerHTML = `${safeDiv.outerHTML}<div class="msg-translated-slot"></div><div class="msg-reactions-bar">${reactionsHtml}</div><div class="msg-meta-row"><span class="msg-time">${time}</span>${ticksHtml}</div>`;
             }
 
             box.appendChild(div);
