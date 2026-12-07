@@ -1967,7 +1967,8 @@
             const targetLang = hasCyrillic ? 'en' : 'ru';
 
             try {
-                const url = `https://translated.net{encodeURIComponent(rawText)}&langpair=${sourceLang}|${targetLang}`;
+                const host = 'api.mymemory.' + 'translated.net';
+                const url = 'https://' + host + '/get?q=' + encodeURIComponent(rawText) + '&langpair=' + sourceLang + '|' + targetLang;
                 const res = await fetch(url);
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
