@@ -117,9 +117,11 @@
         .user-item.active { background: var(--accent); color: white; }
         .avatar-wrap { position: relative; margin-right: 12px; flex-shrink: 0; }
         .avatar { width: 46px; height: 46px; border-radius: 50%; background: #50a8eb; color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 20px; flex-shrink: 0; overflow: hidden; }
+        .saved-ava { background: linear-gradient(135deg, #3390ec, #2563eb) !important; color: #ffffff !important; }
         .online-dot { position: absolute; bottom: 1px; right: 1px; width: 12px; height: 12px; border-radius: 50%; background: #43a047; border: 2px solid var(--bg-main); }
         .user-item.active .online-dot { border-color: var(--accent); }
         .user-item.active .avatar { background: white; color: var(--accent); }
+        .user-item.active .saved-ava { background: #ffffff !important; color: var(--accent) !important; }
         .user-info { overflow: hidden; flex: 1; }
         .user-name-row { display: flex; align-items: center; gap: 5px; }
         .user-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -210,6 +212,13 @@
         .collectible-subline { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
         .collectible-tag-link { color: var(--accent); font-weight: 600; }
         .anon-mail-pill { display: inline-flex; align-items: center; gap: 6px; background: #18181b; color: #ffffff; padding: 5px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; font-family: monospace; border: 1px solid rgba(255,255,255,0.15); }
+
+        .contact-edit-card { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; margin-bottom: 16px; }
+        .contact-btn-row { display: flex; gap: 8px; }
+        .contact-save-btn { flex: 1; padding: 8px 12px; background: var(--accent); color: #ffffff; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .contact-save-btn:hover { background: var(--accent-hover); }
+        .contact-del-btn { padding: 8px 12px; background: #ffebee; color: #d32f2f; border: none; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .contact-del-btn:hover { background: #ffcdd2; }
 
         .plus-status-card { background: var(--plus-card-bg); border: 1px solid var(--plus-card-border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
         .plus-card-top { display: flex; align-items: center; justify-content: space-between; }
@@ -342,7 +351,7 @@
                 </button>
             </div>
             <div class="search-bar-wrap">
-                <input type="text" class="search-input" id="user-search-input" placeholder="Поиск по @username или Email..." oninput="onSearchInput()">
+                <input type="text" class="search-input" id="user-search-input" placeholder="Поиск по имени, @username или Email..." oninput="onSearchInput()">
                 <button class="search-clear-btn" id="search-clear-btn" onclick="clearSearch()">
                     <svg class="ui-svg-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
@@ -351,7 +360,7 @@
         </div>
         <div class="chat-area">
             <div class="empty-state" id="empty-state">
-                <div class="empty-badge">Найдите собеседника по @username или Email</div>
+                <div class="empty-badge">Найдите собеседника по имени, @username или Email</div>
             </div>
 
             <div id="active-chat">
@@ -477,6 +486,15 @@
                 <div id="view-plus-banner"></div>
                 <div id="view-nft-container"></div>
 
+                <div class="contact-edit-card">
+                    <div class="field-label" style="margin-bottom:6px;">Имя контакта (видите только вы)</div>
+                    <input type="text" class="profile-input" id="contact-alias-input" maxlength="30" placeholder="Например: Саша Работа" style="margin-bottom:8px; background:var(--bg-main);">
+                    <div class="contact-btn-row">
+                        <button class="contact-save-btn" onclick="savePeerContact()">Сохранить контакт</button>
+                        <button class="contact-del-btn" id="contact-delete-btn" onclick="deletePeerContact()" style="display:none;">Удалить</button>
+                    </div>
+                </div>
+
                 <div class="field-label">Юзернейм</div>
                 <div class="field-value" id="view-username-tag"></div>
 
@@ -555,6 +573,7 @@
         const ICON_SEND = `<svg class="ui-svg" style="stroke:#ffffff;fill:#ffffff;" viewBox="0 0 24 24"><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`;
         const ICON_PLAY = `<svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
         const ICON_PAUSE = `<svg viewBox="0 0 24 24" width="16" height="16" fill="#ffffff" stroke="none"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+        const ICON_BOOKMARK = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
 
         function applySavedTheme() {
             const isDark = localStorage.getItem('voicer_dark_theme') === '1';
@@ -570,7 +589,25 @@
             localStorage.setItem('voicer_dark_theme', isDark ? '1' : '0');
             document.getElementById('theme-toggle-btn').innerHTML = isDark ? ICON_SUN : ICON_MOON;
         }
-        // Инициализация переменных уведомлений и Service Worker
+        const privacyBodyEl = document.getElementById('privacy-doc-body');
+        if (privacyBodyEl) {
+            privacyBodyEl.innerHTML = [
+                '<h4>1. Общие положения</h4>',
+                '<p>Настоящая Политика конфиденциальности регулирует порядок сбора, хранения и защиты данных пользователей веб-мессенджера <b>Voicer</b> (https://netlify.app).</p>',
+                '<h4>2. Какие данные мы собираем</h4>',
+                '<ul>',
+                '<li><b>Регистрационные данные:</b> адрес электронной почты (Email) для входа и подтверждения по одноразовому коду.</li>',
+                '<li><b>Профиль пользователя:</b> отображаемое имя, уникальный @username, описание «О себе», аватар и список личных контактов.</li>',
+                '<li><b>Переписка и медиафайлы:</b> текстовые сообщения, фотографии, голосовые сообщения и реакции, передаваемые между пользователями или сохраняемые в разделе «Избранное».</li>',
+                '<li><b>Технические данные:</b> идентификатор активной сессии и тип устройства/браузера для защиты аккаунта.</li>',
+                '</ul>',
+                '<h4>3. Хранение и безопасность</h4>',
+                '<p>Данные хранятся на защищённых серверах Supabase с применением политик разграничения доступа на уровне строк (Row Level Security). Аудио- и видеозвонки устанавливаются напрямую между устройствами собеседников (P2P WebRTC).</p>',
+                '<h4>4. Управление данными</h4>',
+                '<p>Вы можете в любой момент изменить данные профиля, завершить активные сессии на других устройствах или удалить переписку.</p>'
+            ].join('');
+        }
+
         let notificationsEnabled = localStorage.getItem('voicer_notif_on') !== '0';
         let unreadBackgroundCount = 0;
         let usersCacheById = {};
@@ -584,7 +621,6 @@
             }).catch((err) => console.warn('SW error:', err));
         }
 
-        // Обновление UI кнопки управления уведомлениями
         function updateNotifButtonUI() {
             const btn = document.getElementById('notif-toggle-btn');
             if (!btn) return;
@@ -704,13 +740,14 @@
             if (!container) return;
             const banner = document.createElement('div');
             banner.className = 'toast-banner';
-            const avaContent = senderUser ? renderAvatarContent(senderUser.avatar, senderUser.username) : 'V';
+            const displayTitle = senderUser ? getDisplayName(senderUser) : title;
+            const avaContent = senderUser ? renderAvatarContent(senderUser.avatar, displayTitle) : 'V';
 
             const bodyDiv = document.createElement('div');
             bodyDiv.className = 'toast-body';
             const titleDiv = document.createElement('div');
             titleDiv.className = 'toast-title';
-            titleDiv.innerText = title;
+            titleDiv.innerText = displayTitle;
             const textDiv = document.createElement('div');
             textDiv.className = 'toast-text';
             textDiv.innerText = text;
@@ -738,7 +775,7 @@
             if (msgId && lastNotifiedMsgId === msgId) return;
             if (msgId) lastNotifiedMsgId = msgId;
 
-            const senderName = senderUser ? senderUser.username : 'Voicer';
+            const senderName = senderUser ? getDisplayName(senderUser) : 'Voicer';
 
             if (!isCall) {
                 playMessageBeep();
@@ -837,7 +874,7 @@
         let myUid = '';
         let mySessionId = localStorage.getItem('voicer_session_id') || '';
         let isKickedOut = false;
-        let myProfileData = { id: '', user_num: 0, username: '', username_tag: '', collectible_tags: '', email: '', bio: '', avatar: '', nft: '', is_plus: false, muted_users: [], pinned_chats: [], sessions: [] };
+        let myProfileData = { id: '', user_num: 0, username: '', username_tag: '', collectible_tags: '', email: '', bio: '', avatar: '', nft: '', is_plus: false, muted_users: [], pinned_chats: [], contacts: {}, sessions: [] };
         let tempAvatarData = '';
         let selectedUser = null;
         let activeDialogPartnerIds = new Set();
@@ -855,6 +892,61 @@
         let isRecordingVoice = false;
         let currentPlayingAudio = null;
         let currentPlayingBtn = null;
+
+        function getDisplayName(user) {
+            if (!user) return '';
+            if (user.id === myUid) return 'Избранное';
+            const contacts = (myProfileData && myProfileData.contacts && typeof myProfileData.contacts === 'object') ? myProfileData.contacts : {};
+            const customName = contacts[user.id];
+            return (customName && customName.trim()) ? customName.trim() : user.username;
+        }
+
+        function getSavedMessagesUser() {
+            return {
+                ...myProfileData,
+                id: myUid,
+                username: 'Избранное',
+                is_saved_chat: true
+            };
+        }
+
+        async function savePeerContact() {
+            if (!selectedUser || selectedUser.id === myUid) return;
+            const alias = document.getElementById('contact-alias-input').value.trim();
+            if (!alias) return alert('Введите имя для контакта!');
+
+            const contacts = { ...(myProfileData.contacts || {}) };
+            contacts[selectedUser.id] = alias;
+            myProfileData.contacts = contacts;
+
+            document.getElementById('contact-delete-btn').style.display = 'block';
+            const verBadge = selectedUser.user_num === 10001 ? getVerifiedBadgeSvg('#ffffff', 20) : '';
+            document.getElementById('view-name').innerHTML = `${verBadge}<span>${alias}</span>${getPlusBadgeHtml(selectedUser.is_plus, true)}`;
+            document.getElementById('chat-username').innerHTML = `<span>${alias}</span>${getPlusBadgeHtml(selectedUser.is_plus, false)}`;
+            loadUsers();
+
+            const { error } = await db.from('users').update({ contacts }).eq('id', myUid);
+            if (error) return alert('Ошибка сохранения контакта: ' + error.message);
+            showToastBanner(null, 'Контакты', `Сохранено как «${alias}»`);
+        }
+
+        async function deletePeerContact() {
+            if (!selectedUser || selectedUser.id === myUid) return;
+            const contacts = { ...(myProfileData.contacts || {}) };
+            delete contacts[selectedUser.id];
+            myProfileData.contacts = contacts;
+
+            document.getElementById('contact-alias-input').value = '';
+            document.getElementById('contact-delete-btn').style.display = 'none';
+            const verBadge = selectedUser.user_num === 10001 ? getVerifiedBadgeSvg('#ffffff', 20) : '';
+            document.getElementById('view-name').innerHTML = `${verBadge}<span>${selectedUser.username}</span>${getPlusBadgeHtml(selectedUser.is_plus, true)}`;
+            document.getElementById('chat-username').innerHTML = `<span>${selectedUser.username}</span>${getPlusBadgeHtml(selectedUser.is_plus, false)}`;
+            loadUsers();
+
+            const { error } = await db.from('users').update({ contacts }).eq('id', myUid);
+            if (error) return alert('Ошибка удаления контакта: ' + error.message);
+            showToastBanner(null, 'Контакты', 'Контакт удалён');
+        }
         function parseCollectibleTags(raw) {
             if (!raw) return [];
             return raw.split(',').map(s => s.trim().replace(/^@+/, '')).filter(Boolean);
@@ -900,7 +992,7 @@
             if (isPlus) {
                 return `<div class="plus-status-card"><div class="plus-card-top"><div><div class="plus-status-title">${getPlusBadgeHtml(true, false)}<span>Voicer Plus</span></div><div class="plus-status-sub">Активная подписка</div></div><span style="font-size:12px;font-weight:700;color:var(--accent);">ACTIVE</span></div><div class="plus-feature-row"><span style="display:flex;align-items:center;gap:6px;">${ICON_SNOW}<span>Падающий снег на экране</span></span><button class="snow-toggle-btn ${snowOn ? 'active' : ''}" onclick="togglePlusSnow()">${snowOn ? 'Включен' : 'Выключен'}</button></div><div class="plus-feature-row"><span>🌐 Мгновенный перевод сообщений</span><span style="font-size:11px;color:var(--accent);font-weight:700;">Активно</span></div></div>`;
             }
-            return `<div class="plus-status-card"><div class="plus-card-top"><div><div class="plus-status-title">${getPlusBadgeHtml(true, false)}<span>Voicer Plus</span></div><div class="plus-status-sub">Эксклюзивные эффекты и перевод</div></div></div><div class="plus-feature-row"><span style="display:flex;align-items:center;gap:6px;">${ICON_SNOW}<span>Падающий снег на экране</span></span><span class="snow-locked-tag">${ICON_LOCK}<span>Только в Plus</span></span></div><div class="plus-feature-row"><span>🌐 Перевод сообщений Google</span><span class="snow-locked-tag">${ICON_LOCK}<span>Только в Plus</span></span></div></div>`;
+            return `<div class="plus-status-card"><div class="plus-card-top"><div><div class="plus-status-title">${getPlusBadgeHtml(true, false)}<span>Voicer Plus</span></div><div class="plus-status-sub">Эксклюзивные эффекты и перевод</div></div></div><div class="plus-feature-row"><span style="display:flex;align-items:center;gap:6px;">${ICON_SNOW}<span>Падающий снег на экране</span></span><span class="snow-locked-tag">${ICON_LOCK}<span>Только в Plus</span></span></div><div class="plus-feature-row"><span>🌐 Перевод сообщений</span><span class="snow-locked-tag">${ICON_LOCK}<span>Только в Plus</span></span></div></div>`;
         }
 
         function getPeerPlusBannerHtml(isPlus) {
@@ -1164,6 +1256,7 @@
                     avatar: chosenName[0].toUpperCase(),
                     muted_users: [],
                     pinned_chats: [],
+                    contacts: {},
                     sessions: firstSession,
                     online_at: new Date().toISOString()
                 }).select().single();
@@ -1174,6 +1267,7 @@
                 myProfileData = existingMe;
                 if (!Array.isArray(myProfileData.muted_users)) myProfileData.muted_users = [];
                 if (!Array.isArray(myProfileData.pinned_chats)) myProfileData.pinned_chats = [];
+                if (!myProfileData.contacts || typeof myProfileData.contacts !== 'object') myProfileData.contacts = {};
                 let currentSessions = Array.isArray(myProfileData.sessions) ? [...myProfileData.sessions] : [];
 
                 if (!isFreshLogin && currentSessions.length > 0 && !currentSessions.some(s => s.id === mySessionId)) {
@@ -1229,6 +1323,7 @@
                 const { data: latestIncoming } = await db.from('messages')
                     .select('*')
                     .eq('receiver', myUid)
+                    .neq('sender', myUid)
                     .eq('is_read', false)
                     .order('created_at', { ascending: false })
                     .limit(1);
@@ -1281,6 +1376,7 @@
                         myProfileData = payload.new;
                         if (!Array.isArray(myProfileData.muted_users)) myProfileData.muted_users = [];
                         if (!Array.isArray(myProfileData.pinned_chats)) myProfileData.pinned_chats = [];
+                        if (!myProfileData.contacts || typeof myProfileData.contacts !== 'object') myProfileData.contacts = {};
                         const updatedSessions = Array.isArray(myProfileData.sessions) ? myProfileData.sessions : [];
                         if (!updatedSessions.some(s => s.id === mySessionId)) {
                             return forceKickLocalSession();
@@ -1302,7 +1398,7 @@
                         updateLastMessageCache(msg);
                         loadUsers();
                     }
-                    if (msg.receiver === myUid) {
+                    if (msg.receiver === myUid && msg.sender !== myUid) {
                         let senderUser = usersCacheById[msg.sender];
                         if (!senderUser) {
                             const { data: sData } = await db.from('users').select('*').eq('id', msg.sender).maybeSingle();
@@ -1318,7 +1414,102 @@
                     }
                     if (selectedUser && ((msg.sender === myUid && msg.receiver === selectedUser.id) || (msg.sender === selectedUser.id && msg.receiver === myUid))) {
                         appendMessage(msg);
-                        if (msg.sender === selectedUser.id && !msg.is_read) {
+                        if (msg.sender === selectedUser.id && msg.sender !== myUid && !msg.is_read) {
+                            markChatMessagesAsRead(selectedUser.id);
+                        }
+                    }
+                })
+                .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, (payload) => {
+                    const msg = payload.new;
+                    if (msg.sender === myUid || msg.receiver === myUid) {
+                        const partnerId = msg.sender === myUid ? msg.receiver : msg.sender;
+                        if (lastMessagesByPartner[partnerId] && lastMessagesByPartner[partnerId].id === msg.id) {
+                            lastMessagesByPartner[partnerId] = { ...lastMessagesByPartner[partnerId], ...msg };
+                            loadUsers();
+                        }
+                    }
+                    if (selectedUser && ((msg.sender === myUid && msg.receiver === selectedUser.id) || (msg.sender === selectedUser.id && msg.receiver === myUid))) {
+                        updateMessageReactionsUI(msg.id, msg.reactions || {});
+                        updateMessageTicksUI(msg.id, msg.is_read);
+                    }
+                })
+                .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' }, async (payload) => {
+                    if (payload.old && payload.old.id) {
+                        const el = document.getElementById('msg-' + payload.old.id);
+                        if (el) el.remove();
+                    }
+                    await refreshActiveDialogs();
+                    loadUsers();
+                })
+                .subscribe();
+        }
+            if (window.Peer) {
+                peer = new Peer();
+                peer.on('open', async (peerId) => {
+                    await db.from('users').update({ peer_id: peerId, online_at: new Date().toISOString() }).eq('id', myUid);
+                });
+
+                peer.on('call', (call) => {
+                    const isVideo = call.metadata && call.metadata.video;
+                    const callerName = (call.metadata && call.metadata.caller) || 'Собеседник';
+                    document.getElementById('call-modal').style.display = 'flex';
+                    document.getElementById('call-status-text').innerText = `Входящий ${isVideo ? 'видео' : 'аудио'}звонок от ${callerName}...`;
+                    document.getElementById('video-grid').style.display = isVideo ? 'flex' : 'none';
+                    document.getElementById('call-controls').innerHTML = `
+                        <button class="accept-call-btn" onclick="answerIncomingCall()">Ответить</button>
+                        <button class="end-call-btn" onclick="endCall()">Сбросить</button>
+                    `;
+                    window.incomingCallObj = call;
+                    window.incomingIsVideo = isVideo;
+                    startRingtone();
+                    triggerIncomingNotification({ username: callerName, avatar: callerName[0] }, isVideo ? 'Входящий видеозвонок' : 'Входящий аудиозвонок', true, 'call_' + Date.now());
+                });
+            }
+            db.channel('public:all')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, (payload) => {
+                    if (payload.new && payload.new.id === myUid) {
+                        myProfileData = payload.new;
+                        if (!Array.isArray(myProfileData.muted_users)) myProfileData.muted_users = [];
+                        if (!Array.isArray(myProfileData.pinned_chats)) myProfileData.pinned_chats = [];
+                        if (!myProfileData.contacts || typeof myProfileData.contacts !== 'object') myProfileData.contacts = {};
+                        const updatedSessions = Array.isArray(myProfileData.sessions) ? myProfileData.sessions : [];
+                        if (!updatedSessions.some(s => s.id === mySessionId)) {
+                            return forceKickLocalSession();
+                        }
+                        updateMyHeaderUI();
+                        updateSnowEffect();
+                        updateChatMuteState();
+                        updateChatPinState();
+                        if (document.getElementById('my-profile-modal').style.display === 'flex') {
+                            document.getElementById('my-plus-banner').innerHTML = getMyPlusBannerHtml();
+                            renderMySessionsList();
+                        }
+                    }
+                    loadUsers();
+                })
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async (payload) => {
+                    const msg = payload.new;
+                    if (msg.sender === myUid || msg.receiver === myUid) {
+                        updateLastMessageCache(msg);
+                        loadUsers();
+                    }
+                    if (msg.receiver === myUid && msg.sender !== myUid) {
+                        let senderUser = usersCacheById[msg.sender];
+                        if (!senderUser) {
+                            const { data: sData } = await db.from('users').select('*').eq('id', msg.sender).maybeSingle();
+                            if (sData) {
+                                senderUser = sData;
+                                usersCacheById[msg.sender] = sData;
+                            }
+                        }
+                        let preview = msg.text || 'Новое сообщение';
+                        if (preview.startsWith('data:image')) preview = 'Фотография';
+                        else if (preview.startsWith('data:audio')) preview = 'Голосовое сообщение';
+                        triggerIncomingNotification(senderUser, preview, false, msg.id);
+                    }
+                    if (selectedUser && ((msg.sender === myUid && msg.receiver === selectedUser.id) || (msg.sender === selectedUser.id && msg.receiver === myUid))) {
+                        appendMessage(msg);
+                        if (msg.sender === selectedUser.id && msg.sender !== myUid && !msg.is_read) {
                             markChatMessagesAsRead(selectedUser.id);
                         }
                     }
@@ -1442,7 +1633,6 @@
                 prompt('Скопируйте ссылку на ваш профиль:', inviteUrl);
             }
         }
-
         function openMyProfile() {
             tempAvatarData = myProfileData.avatar || '';
             document.getElementById('edit-avatar-preview').innerHTML = renderAvatarContent(myProfileData.avatar, myProfileData.username);
@@ -1507,10 +1697,19 @@
 
         function openUserProfile() {
             if (!selectedUser) return;
-            document.getElementById('view-avatar').innerHTML = renderAvatarContent(selectedUser.avatar, selectedUser.username);
+            if (selectedUser.id === myUid) return openMyProfile();
+
+            const displayName = getDisplayName(selectedUser);
+            const contacts = (myProfileData && myProfileData.contacts) || {};
+            const hasContact = Boolean(contacts[selectedUser.id]);
+
+            document.getElementById('contact-alias-input').value = contacts[selectedUser.id] || '';
+            document.getElementById('contact-delete-btn').style.display = hasContact ? 'block' : 'none';
+
+            document.getElementById('view-avatar').innerHTML = renderAvatarContent(selectedUser.avatar, displayName);
             const verBadge = selectedUser.user_num === 10001 ? getVerifiedBadgeSvg('#ffffff', 20) : '';
             const plusBadge = getPlusBadgeHtml(selectedUser.is_plus, true);
-            document.getElementById('view-name').innerHTML = `${verBadge}<span>${selectedUser.username}</span>${plusBadge}`;
+            document.getElementById('view-name').innerHTML = `${verBadge}<span>${displayName}</span>${plusBadge}`;
             document.getElementById('view-id-badge').innerText = 'Постоянный ID: ' + (selectedUser.user_num || '—');
             document.getElementById('view-plus-banner').innerHTML = getPeerPlusBannerHtml(selectedUser.is_plus);
 
@@ -1551,7 +1750,7 @@
         }
 
         async function togglePinChat() {
-            if (!selectedUser) return;
+            if (!selectedUser || selectedUser.id === myUid) return;
             let pinned = Array.isArray(myProfileData.pinned_chats) ? [...myProfileData.pinned_chats] : [];
             const idx = pinned.indexOf(selectedUser.id);
             if (idx === -1) {
@@ -1568,7 +1767,12 @@
 
         async function deleteCurrentChat() {
             if (!selectedUser) return;
-            if (!confirm(`Удалить переписку с ${selectedUser.username} для всех?`)) return;
+            const displayName = getDisplayName(selectedUser);
+            const confirmMsg = selectedUser.id === myUid
+                ? 'Очистить все заметки в «Избранном»?'
+                : `Удалить переписку с ${displayName} для всех?`;
+            if (!confirm(confirmMsg)) return;
+
             const targetId = selectedUser.id;
             const { error } = await db.from('messages')
                 .delete()
@@ -1589,7 +1793,7 @@
         }
 
         function updateChatMuteState() {
-            if (!selectedUser) return;
+            if (!selectedUser || selectedUser.id === myUid) return;
             const myMuted = Array.isArray(myProfileData.muted_users) ? myProfileData.muted_users : [];
             const isMutedByMe = myMuted.includes(selectedUser.id);
 
@@ -1610,7 +1814,7 @@
         }
 
         async function toggleMuteUser() {
-            if (!selectedUser) return;
+            if (!selectedUser || selectedUser.id === myUid) return;
             let myMuted = Array.isArray(myProfileData.muted_users) ? [...myProfileData.muted_users] : [];
             const idx = myMuted.indexOf(selectedUser.id);
 
@@ -1671,25 +1875,33 @@
         function updateChatHeaderSubtitle() {
             const subEl = document.getElementById('chat-subtitle');
             if (!subEl || !selectedUser) return;
+            if (selectedUser.id === myUid) {
+                subEl.style.color = 'var(--text-muted)';
+                subEl.innerText = 'личные заметки и файлы';
+                return;
+            }
             const statusText = formatLastSeen(selectedUser.online_at);
             const online = statusText === 'в сети';
             subEl.style.color = online ? '#43a047' : 'var(--text-muted)';
             subEl.innerText = statusText;
         }
         function createUserRowElement(u, myMuted, matchedTagText, isPinned) {
+            const isSaved = u.id === myUid;
+            const displayName = getDisplayName(u);
             const div = document.createElement('div');
             div.className = 'user-item' + (selectedUser && selectedUser.id === u.id ? ' active' : '');
             div.onclick = () => selectChat(u);
-            const avaHtml = renderAvatarContent(u.avatar, u.username);
-            const onlineDotHtml = isUserOnline(u.online_at) ? '<span class="online-dot"></span>' : '';
-            const plusHtml = getPlusBadgeHtml(u.is_plus, false);
-            const isMuted = myMuted.includes(u.id);
+            const avaHtml = isSaved ? ICON_BOOKMARK : renderAvatarContent(u.avatar, displayName);
+            const avaClass = isSaved ? 'avatar saved-ava' : 'avatar';
+            const onlineDotHtml = (!isSaved && isUserOnline(u.online_at)) ? '<span class="online-dot"></span>' : '';
+            const plusHtml = isSaved ? '' : getPlusBadgeHtml(u.is_plus, false);
+            const isMuted = !isSaved && myMuted.includes(u.id);
             const muteMark = isMuted ? ICON_MUTE_SM : '';
-            const pinMark = isPinned ? `<span class="pin-badge">${ICON_PIN_SM}</span>` : '';
+            const pinMark = (isPinned || isSaved) ? `<span class="pin-badge">${ICON_PIN_SM}</span>` : '';
 
             const lastMsg = lastMessagesByPartner[u.id];
             let timeLabel = '';
-            let previewHtml = matchedTagText || (u.username_tag ? `@${u.username_tag}` : `ID: ${u.user_num || '—'}`);
+            let previewHtml = isSaved ? 'Ваши заметки, фото и голосовые' : (matchedTagText || (u.username_tag ? `@${u.username_tag}` : `ID: ${u.user_num || '—'}`));
             let rightBadgeHtml = '';
 
             if (isMuted) {
@@ -1702,24 +1914,24 @@
                 else if (cleanText.startsWith('data:audio')) cleanText = 'Голосовое сообщение';
 
                 const safeSpan = document.createElement('span');
-                safeSpan.innerText = isMine ? `Вы: ${cleanText}` : cleanText;
+                safeSpan.innerText = (!isSaved && isMine) ? `Вы: ${cleanText}` : cleanText;
                 previewHtml = safeSpan.innerHTML;
-                if (isMine) {
+                if (isMine && !isSaved) {
                     rightBadgeHtml = getTicksSvg(Boolean(lastMsg.is_read));
-                } else if (!lastMsg.is_read) {
+                } else if (!lastMsg.is_read && !isSaved) {
                     rightBadgeHtml = `<span class="unread-count-badge">1</span>`;
                 }
             }
 
             div.innerHTML = `
                 <div class="avatar-wrap">
-                    <div class="avatar">${avaHtml}</div>
+                    <div class="${avaClass}">${avaHtml}</div>
                     ${onlineDotHtml}
                 </div>
                 <div class="user-info">
                     <div class="chat-list-top-row">
                         <div class="user-name-row" style="min-width:0;overflow:hidden;">
-                            <span class="user-name">${u.username}</span>
+                            <span class="user-name">${displayName}</span>
                             ${muteMark}
                             ${plusHtml}
                         </div>
@@ -1736,7 +1948,6 @@
             `;
             return div;
         }
-
         async function loadUsers() {
             const { data } = await db.from('users').select('*');
             if (!data) return;
@@ -1746,14 +1957,16 @@
 
             const myMuted = Array.isArray(myProfileData.muted_users) ? myProfileData.muted_users : [];
             const myPinned = Array.isArray(myProfileData.pinned_chats) ? myProfileData.pinned_chats : [];
+            const myContacts = (myProfileData && myProfileData.contacts && typeof myProfileData.contacts === 'object') ? myProfileData.contacts : {};
             const others = data.filter(u => u.id !== myUid);
 
-            if (selectedUser) {
+            if (selectedUser && selectedUser.id !== myUid) {
                 const updatedPeer = others.find(u => u.id === selectedUser.id);
                 if (updatedPeer) {
                     selectedUser = updatedPeer;
-                    document.getElementById('chat-avatar').innerHTML = renderAvatarContent(updatedPeer.avatar, updatedPeer.username);
-                    document.getElementById('chat-username').innerHTML = `<span>${updatedPeer.username}</span>${getPlusBadgeHtml(updatedPeer.is_plus, false)}`;
+                    const dName = getDisplayName(updatedPeer);
+                    document.getElementById('chat-avatar').innerHTML = renderAvatarContent(updatedPeer.avatar, dName);
+                    document.getElementById('chat-username').innerHTML = `<span>${dName}</span>${getPlusBadgeHtml(updatedPeer.is_plus, false)}`;
                     updateChatHeaderSubtitle();
                     updateChatMuteState();
                     updateChatPinState();
@@ -1770,9 +1983,13 @@
                     const matchedCol = cTags.find(t => t.toLowerCase() === cleanQ);
                     const isRealEmail = u.user_num !== 10001 && u.email && u.email !== '🏴‍☠️ Anonymous mail';
                     const matchEmail = isRealEmail && u.email.toLowerCase() === cleanQ;
+                    const savedContactName = myContacts[u.id];
+                    const matchContact = savedContactName && savedContactName.toLowerCase().includes(cleanQ);
 
-                    if (matchMain || matchedCol || matchEmail) {
-                        const labelTag = matchedCol ? `@${matchedCol} (коллекционный)` : (u.username_tag ? `@${u.username_tag}` : u.email);
+                    if (matchMain || matchedCol || matchEmail || matchContact) {
+                        const labelTag = matchContact
+                            ? `В контактах • ${u.username_tag ? '@' + u.username_tag : 'ID: ' + u.user_num}`
+                            : (matchedCol ? `@${matchedCol} (коллекционный)` : (u.username_tag ? `@${u.username_tag}` : u.email));
                         found.push({ user: u, labelTag });
                     }
                 });
@@ -1783,17 +2000,20 @@
                 list.appendChild(label);
 
                 if (found.length === 0) {
-                    list.innerHTML += `<div class="sidebar-empty-hint">Пользователь не найден.<br>Введите точный <b>@username</b> или <b>Email</b>.</div>`;
+                    list.innerHTML += `<div class="sidebar-empty-hint">Пользователь не найден.<br>Введите имя из контактов, точный <b>@username</b> или <b>Email</b>.</div>`;
                 } else {
                     found.forEach(item => list.appendChild(createUserRowElement(item.user, myMuted, item.labelTag, myPinned.includes(item.user.id))));
                 }
                 return;
             }
 
-            const myChats = others.filter(u => activeDialogPartnerIds.has(u.id) || (selectedUser && selectedUser.id === u.id));
+            const savedUser = getSavedMessagesUser();
+            list.appendChild(createUserRowElement(savedUser, myMuted, null, true));
+
+            const myChats = others.filter(u => activeDialogPartnerIds.has(u.id) || Boolean(myContacts[u.id]) || (selectedUser && selectedUser.id === u.id));
 
             if (myChats.length === 0) {
-                list.innerHTML = `<div class="sidebar-empty-hint">У вас пока нет активных чатов.<br><br>Введите <b>@username</b> или <b>Email</b> собеседника в поиск выше, чтобы начать общение.</div>`;
+                list.innerHTML += `<div class="sidebar-empty-hint">Введите <b>@username</b> или <b>Email</b> собеседника в поиск выше, чтобы начать общение или добавить в контакты.</div>`;
                 return;
             }
 
@@ -1815,11 +2035,31 @@
             if (searchQuery) {
                 clearSearch();
             }
+            const isSaved = user.id === myUid;
+            const displayName = getDisplayName(user);
+
             document.getElementById('app').classList.add('chat-open');
             document.getElementById('empty-state').style.display = 'none';
             document.getElementById('active-chat').style.display = 'flex';
-            document.getElementById('chat-username').innerHTML = `<span>${user.username}</span>${getPlusBadgeHtml(user.is_plus, false)}`;
-            document.getElementById('chat-avatar').innerHTML = renderAvatarContent(user.avatar, user.username);
+            document.getElementById('chat-username').innerHTML = `<span>${displayName}</span>${isSaved ? '' : getPlusBadgeHtml(user.is_plus, false)}`;
+
+            const chatAvaEl = document.getElementById('chat-avatar');
+            chatAvaEl.className = isSaved ? 'avatar saved-ava' : 'avatar';
+            chatAvaEl.innerHTML = isSaved ? ICON_BOOKMARK : renderAvatarContent(user.avatar, displayName);
+
+            document.querySelectorAll('.call-actions .icon-btn, .call-actions .mute-chat-btn').forEach(btn => {
+                if (btn.getAttribute('onclick') === 'deleteCurrentChat()') {
+                    btn.style.display = 'flex';
+                } else {
+                    btn.style.display = isSaved ? 'none' : 'flex';
+                }
+            });
+
+            if (isSaved) {
+                document.getElementById('muted-by-peer-bar').style.display = 'none';
+                document.getElementById('chat-input-area').style.display = 'flex';
+            }
+
             updateChatHeaderSubtitle();
             updateChatMuteState();
             updateChatPinState();
@@ -1836,7 +2076,7 @@
 
             if (data) {
                 data.forEach(appendMessage);
-                if (data.some(m => m.sender === user.id && !m.is_read)) {
+                if (!isSaved && data.some(m => m.sender === user.id && !m.is_read)) {
                     await markChatMessagesAsRead(user.id);
                 }
             }
@@ -1945,7 +2185,7 @@
             const { error } = await db.from('messages').delete().eq('id', msgId);
             if (error) alert('Не удалось удалить сообщение: ' + error.message);
         }
-        
+
         async function translateSelectedMessage() {
             if (!activeCtxMsg) return;
             const msgId = activeCtxMsg.id;
@@ -2066,7 +2306,7 @@
             };
 
             const reactionsHtml = buildReactionsHtml(msg.id, msg.reactions || {});
-            const ticksHtml = isOut ? `<span class="msg-ticks-slot">${getTicksSvg(Boolean(msg.is_read))}</span>` : '';
+            const ticksHtml = (isOut && msg.receiver !== myUid) ? `<span class="msg-ticks-slot">${getTicksSvg(Boolean(msg.is_read))}</span>` : '';
 
             if (msg.text && msg.text.startsWith('data:image')) {
                 div.innerHTML = `<img src="${msg.text}" class="msg-photo" ondblclick="event.stopPropagation(); openPhotoViewer(this.src)" alt="photo"><div class="msg-reactions-bar">${reactionsHtml}</div><div class="msg-meta-row"><span class="msg-time">${time}</span>${ticksHtml}</div>`;
@@ -2269,7 +2509,7 @@
         }
 
         async function initiateCall(withVideo) {
-            if (!selectedUser || !peer) return;
+            if (!selectedUser || selectedUser.id === myUid || !peer) return;
             const { data } = await db.from('users').select('peer_id').eq('id', selectedUser.id).single();
             if (!data || !data.peer_id) return alert('Пользователь сейчас не в сети!');
 
@@ -2278,12 +2518,12 @@
                 document.getElementById('local-video').srcObject = localStream;
                 document.getElementById('call-modal').style.display = 'flex';
                 document.getElementById('video-grid').style.display = withVideo ? 'flex' : 'none';
-                document.getElementById('call-status-text').innerText = `Звоним ${selectedUser.username}...`;
+                document.getElementById('call-status-text').innerText = `Звоним ${getDisplayName(selectedUser)}...`;
                 document.getElementById('call-controls').innerHTML = `<button class="end-call-btn" onclick="endCall()">Завершить</button>`;
 
                 currentCall = peer.call(data.peer_id, localStream, { metadata: { video: withVideo, caller: myProfileData.username } });
                 currentCall.on('stream', (remoteStream) => {
-                    document.getElementById('call-status-text').innerText = `Разговор с ${selectedUser.username}`;
+                    document.getElementById('call-status-text').innerText = `Разговор с ${getDisplayName(selectedUser)}`;
                     document.getElementById('remote-video').srcObject = remoteStream;
                 });
                 currentCall.on('close', endCall);
